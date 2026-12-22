@@ -1,0 +1,11 @@
+<div class="product-form__buy-now">
+  <button type="submit" name="buy_now" class="btn btn--secondary btn--large btn--full product-form__buy-now-button" data-buy-now {% unless variant.available %}disabled{% endunless %}>
+    <span data-buy-now-text>Buy now</span>
+    {% render 'icon', name: 'arrow-right', size: 18 %}
+  </button>
+  <div class="product-payment-options">
+    <div class="product-payment-options__list" data-payment-methods aria-label="Enabled payment options" hidden></div>
+    <p class="product-payment-options__note">{% render 'icon', name: 'lock', size: 14 %} <span data-payment-method-note>Secure checkout by Stripe</span></p>
+  </div>
+  <p class="product-payment-options__note" data-buy-now-result role="status" hidden></p>
+</div>

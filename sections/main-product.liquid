@@ -358,11 +358,7 @@
                       </button>
                     </div>
 
-                    {%- if block.settings.show_dynamic_checkout and product.available -%}
-                      <div class="product-form__dynamic" data-dynamic-checkout>
-                        {{ form | payment_button }}
-                      </div>
-                    {%- endif -%}
+                    {% render 'buy-now', variant: current_variant %}
 
                     <p class="form-message form-message--error product-form__error" data-product-error role="alert" hidden></p>
                   </form>

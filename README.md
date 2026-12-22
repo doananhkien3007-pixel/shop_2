@@ -14,7 +14,9 @@ signing secret are configured.
 ### Sandbox setup
 
 1. Select the **tulip-treasures.store Sandbox** in Stripe Dashboard.
-2. Create a restricted test API key with Checkout Sessions read/write access.
+2. Create a restricted test API key with Checkout Sessions read/write access
+   and Payment Method Configurations read access for the product page's
+   payment options.
    Add it as the sensitive, server-only Vercel variable `STRIPE_SECRET_KEY`.
 3. Deploy the site and create a **snapshot** webhook endpoint in Stripe
    Workbench pointing to `https://YOUR-STOREFRONT-DOMAIN/api/stripe-webhook`.
@@ -38,6 +40,13 @@ and any three-digit CVC. Test checkouts omit shipping charges unless you set
 signature-verified webhook records confirmation on the paid Checkout Session's
 metadata. Checkout Sessions in Stripe Dashboard are the durable payment records.
 Replayed webhooks do not create duplicate orders.
+
+The product page and quick view include **Buy now**, which checks out the
+selected size and quantity without changing the shopping bag. Payment labels
+below this button reflect the enabled methods in the direct account's default
+Stripe configuration. Stripe decides actual availability for each customer's
+country, currency, order amount and device. If the configuration cannot be read,
+checkout still works without advertising unverified payment options.
 
 Run `npm test` for checkout and webhook tests and `npm run build` to build
 the storefront. The tests use mocked Stripe API calls and real Stripe webhook

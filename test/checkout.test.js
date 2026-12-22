@@ -120,6 +120,53 @@ test('checkout rejects a foreign origin', async () => {
   assert.equal(res.statusCode, 403);
 });
 
+test('buy now passes a single selected variant and quantity directly to Stripe', async () => {
+  const mock = fakeStripe();
+  const req = checkoutRequest([{ id: 303, quantity: 3 }]);
+  req.body.source = 'buy_now';
+  const res = response();
+  await makeCheckoutHandler(env, () => mock.stripe)(req, res);
+  assert.equal(res.statusCode, 200);
+  const { params } = mock.calls.create;
+  assert.equal(params.metadata.checkout_source, 'buy_now');
+  assert.equal(params.line_items[0].quantity, 3);
+  assert.equal(params.line_items[0].price_data.unit_amount, 14900);
+  assert.equal(params.line_items[0].price_data.product_data.metadata.sku, 'ELAN-3-L');
+  assert.equal(params.cancel_url, env.CHECKOUT_SITE_URL + '/product.html?piece=sole&variant=303&checkout=cancelled');
+});
+
+test('buy now rejects a multi-product request', async () => {
+  const req = checkoutRequest([{ id: 101, quantity: 1 }, { id: 201, quantity: 1 }]);
+  req.body.source = 'buy_now';
+  const res = response();
+  await makeCheckoutHandler(env)(req, res);
+  assert.equal(res.statusCode, 400);
+});
+
+test('payment badges use the enabled direct Stripe configuration and omit disabled methods', async () => {
+  const mock = fakeStripe();
+  const enabled = { available: true, display_preference: { value: 'on' } };
+  mock.stripe.paymentMethodConfigurations = {
+    async list() { return { data: [
+      { active: true, is_default: true, livemode: false, application: 'ca_connect', parent: 'pmc_other', paypal: enabled },
+      { active: true, is_default: true, livemode: false, application: null, parent: null, card: enabled, klarna: enabled,
+        link: { available: false, display_preference: { value: 'on' } },
+        paypal: { available: true, display_preference: { value: 'off' } } },
+    ] }; },
+  };
+  const res = response();
+  await makeCheckoutHandler(env, () => mock.stripe)({ method: 'GET', query: { payment_methods: '1' } }, res);
+  assert.deepEqual(res.body, { mode: 'test', methods: [{ key: 'card', label: 'Cards' }, { key: 'klarna', label: 'Klarna' }] });
+});
+
+test('payment badge lookup failure does not invent methods or disable checkout', async () => {
+  const mock = fakeStripe();
+  mock.stripe.paymentMethodConfigurations = { async list() { throw Error('Restricted API key'); } };
+  const res = response();
+  await makeCheckoutHandler(env, () => mock.stripe)({ method: 'GET', query: { payment_methods: '1' } }, res);
+  assert.deepEqual(res.body, { mode: 'test', methods: [] });
+});
+
 test('completed sessions go to status page, not another Stripe payment', async () => {
   const mock = fakeStripe({ status: 'complete', payment_status: 'paid' });
   const res = response();

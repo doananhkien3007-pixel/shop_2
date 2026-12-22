@@ -6991,6 +6991,71 @@ a.mega-promo:hover {
   margin: 0;
 }
 
+.product-form__buy-now {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.product-form__buy-now-button {
+  min-height: 3.45rem;
+  justify-content: center;
+  gap: 0.65rem;
+  font-size: 0.95rem;
+}
+
+.product-form__buy-now-button[aria-busy="true"] {
+  cursor: wait;
+}
+
+.product-payment-options {
+  display: grid;
+  gap: 0.45rem;
+  justify-items: center;
+}
+
+.product-payment-options__list {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.35rem;
+}
+
+.product-payment-options__list[hidden] {
+  display: none;
+}
+
+.product-payment-options__method {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 1.7rem;
+  padding: 0.15rem 0.55rem;
+  border: 1px solid var(--color-border);
+  border-radius: 3px;
+  background: var(--color-bg);
+  color: var(--color-text);
+  font-size: 0.71rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.product-payment-options__method[data-method="klarna"] {
+  background: #ffd6e7;
+  border-color: #ffd6e7;
+  color: #171717;
+}
+
+.product-payment-options__note {
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+  margin: 0;
+  color: var(--color-muted);
+  font-size: 0.72rem;
+  line-height: 1.5;
+  text-align: center;
+}
+
 /* Trust, description & accordions --------------------------------------- */
 
 .product-trust {
