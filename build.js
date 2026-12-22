@@ -1,4 +1,5 @@
 const {Liquid}=require("liquidjs"), fs=require('fs');
+const { catalogue, productVariants } = require('./lib/catalog');
 const read=f=>fs.readFileSync(f,'utf8'), json=f=>JSON.parse(read(f)), write=(f,v)=>fs.writeFileSync('dist/'+f,v);
 const files=__dirname+'/snippets';
 fs.mkdirSync('dist',{recursive:true});
@@ -6,13 +7,16 @@ fs.cpSync('assets','dist/assets',{recursive:true});
 fs.cpSync('src','dist',{recursive:true});
 const trans=json('locales/en.default.json'), settings=json('config/settings_data.json').current;
 const routes={root_url:'index.html',cart_url:'bag.html',all_products_collection_url:'collection.html',collections_url:'collection.html',search_url:'collection.html'};
-const products=json('catalog.json').map(({id,handle,title,price,color,type,desc,rgb,photos,sizes,unavailable,notes})=>{
+const products=catalogue.map(product=>{
+ const {id,handle,title,price,color,type,desc,rgb,photos,sizes,notes} = product;
  const media=photos.map((url,k)=>{
   if (!fs.existsSync(url)) throw Error('Missing photo: '+url);
   const photo={presentation:{focal_point:'50% 50%'},url,width:720,height:900,alt:title};
   return {...photo,preview_image:photo,media_type:'image',id:k+1};
  });
- const variants=sizes.map(size=>({title:color+' / '+size,id:id*100+['XS','S','M','L','XL'].indexOf(size),price,inventory_management:null,inventory_policy:'deny',available:!unavailable.includes(size),sku:'ELAN-'+id+'-'+size,options:[color,size]}));
+ const variants=productVariants(product).map(variant=>({
+  ...variant, inventory_management: null, inventory_policy: 'deny', options: [color, variant.size]
+ }));
  const current=variants.find(v=>v.available && v.options[1]==='S') || variants.find(v=>v.available) || variants[0];
  const custom=Object.fromEntries(Object.entries(notes).map(([key,value])=>[key,{value}]));
  return {metafields:{custom},id,handle,title,price,color,type,url:'product.html?piece='+handle,description:'<p>'+desc+'</p>',media,images:media,featured_image:media[0],available:current.available,has_only_default_variant:false,tags:[],vendor:'Élan',variants,selected_or_first_available_variant:current,first_available_variant:variants[0],options_with_values:[{name:'Colour',position:1,values:[{name:color,selected:true,swatch:{color:{rgb}}}],selected_value:color},{name:'Size',position:2,values:sizes.map(name=>({name,selected:name===current.options[1]})),selected_value:current.options[1]}]};
@@ -53,7 +57,8 @@ let css=read('snippets/css-variables.liquid');css=render(css.replace(/{{ [a-z_]+
 for (const [type,name,title] of [['index','index','Countryside collection'],['product','product','Product'],['collection','collection','Collection'],['cart','bag','Your bag']]) {
  globals.request.page_type=globals.template.name=type;
  const main=type==='index'?group(home):type==='product'?getProduct(products[0]):type==='cart'?section('main',bag.sections.main):section('main',catalog.sections.main);
- const html='<!doctype html>\n<html lang="en" class="js" data-animations="true"><head>\n<meta charset="utf-8"><meta name="robots" content="noindex"><meta name="viewport" content="width=device-width, initial-scale=1">\n<title>'+title+' · Élan</title>\n'+css+'\n<link rel="stylesheet" href="assets/theme.css">\n<script src="store.js" defer></script><script src="shop.js" defer></script><script src="theme.js" defer></script>\n</head>\n<body class="template-'+type+'" data-cart-type="drawer">\n'+group(header)+'\n<main id="MainContent" class="main-content">'+main+'</main><p style="text-align:center;padding:1rem">Sample collection · Orders are currently closed.</p>\n'+group(footer)+'\n'+cartDrawer()+'\n'+['search-modal','quick-view-modal','zoom-modal','toast'].map(snippet).join('\n')+'\n</body></html>\n';
+ const checkoutResult=type==='cart'?'<section class="container checkout-result" data-checkout-result role="status" hidden></section>':'';
+ const html='<!doctype html>\n<html lang="en" class="js" data-animations="true"><head>\n<meta charset="utf-8"><meta name="robots" content="noindex"><meta name="referrer" content="no-referrer"><meta name="viewport" content="width=device-width, initial-scale=1">\n<title>'+title+' · Élan</title>\n'+css+'\n<link rel="stylesheet" href="assets/theme.css">\n<script src="store.js" defer></script><script src="shop.js" defer></script><script src="theme.js" defer></script>\n</head>\n<body class="template-'+type+'" data-cart-type="drawer">\n'+group(header)+'\n<main id="MainContent" class="main-content">'+checkoutResult+main+'</main><p style="text-align:center;padding:1rem">Sample collection</p>\n'+group(footer)+'\n'+cartDrawer()+'\n'+['search-modal','quick-view-modal','zoom-modal','toast'].map(snippet).join('\n')+'\n</body></html>\n';
  write(name+'.html',html)
 }
 globals.request.page_type=globals.template.name='product';

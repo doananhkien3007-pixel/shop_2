@@ -1070,6 +1070,7 @@
     const skuWrap = $('[data-sku-wrap]', productRoot);
     const skuValue = $('[data-sku]', productRoot);
     const submitButton = form ? $('[data-add-to-cart]', form) : null;
+    const buyNowButton = form ? $('[data-buy-now]', form) : null;
     const submitText = submitButton ? $('[data-add-to-cart-text]', submitButton) : null;
     const buttonPrice = submitButton ? $('[data-button-price]', submitButton) : null;
     const dynamicCheckout = $('[data-dynamic-checkout]', productRoot);
@@ -1083,7 +1084,9 @@
     const defaultTitleOnly =
       variants.length === 1 && variants[0].options.length === 1 && variants[0].options[0] === 'Default Title';
 
+    const requestedVariant = !isQuickView && new URLSearchParams(window.location.search).get('variant');
     let currentVariant =
+      (requestedVariant && variants.find(variant => variant.available && String(variant.id) === requestedVariant)) ||
       variants.find(function (variant) {
         return idInput && String(variant.id) === String(idInput.value);
       }) ||
@@ -1204,6 +1207,9 @@
         submitButton.disabled = !currentVariant.available;
         submitButton.classList.remove('is-loading');
       }
+      if (buyNowButton) {
+        buyNowButton.disabled = !currentVariant.available || buyNowButton.getAttribute('aria-busy') === 'true';
+      }
       if (submitText) {
         submitText.textContent = currentVariant.available ? addLabel : strings.soldOut || 'Sold out';
       }
@@ -1298,6 +1304,7 @@
     }
 
     updateUI({ updateMedia: true, updateUrl: false });
+    if (window.elanInitPaymentMethods) window.elanInitPaymentMethods(productRoot);
     productRoot._currentVariant = function () {
       return currentVariant;
     };

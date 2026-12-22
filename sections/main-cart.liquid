@@ -68,6 +68,7 @@
           <noscript>
             <button type="submit" name="update" form="CartForm-{{ section.id }}" class="btn btn--secondary btn--full">{{ 'general.cart.update' | t }}</button>
           </noscript>
+          <p data-cart-error class="form-message form-message--error" role="alert" hidden></p>
           <button type="submit" name="checkout" form="CartForm-{{ section.id }}" class="btn btn--accent btn--large btn--full">
             {{ 'general.cart.checkout' | t }}
             {% render 'icon', name: 'arrow-right', size: 18 %}
