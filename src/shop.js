@@ -79,7 +79,7 @@
     if (sort.startsWith('price-')) results.sort((a,b) => (a.price - b.price) * (sort === 'price-descending' ? -1 : 1));
     find('select', facets).value = sort;
     facets.querySelectorAll('input[type=checkbox]').forEach(input => input.checked = params.getAll(input.name).includes(input.value));
-    const title = q ? 'Results for “' + q + '”' : categories.join(' & ') || (sort === 'best-selling' ? 'Bestsellers' : 'New arrivals');
+    const title = q ? 'Results for “' + q + '”' : categories.join(' & ') || 'New arrivals';
     find('.collection-hero__title').textContent = title;
     find('.breadcrumbs__item:last-child span').textContent = title;
     find('[data-results-count]').textContent = results.length + (results.length === 1 ? ' piece' : ' pieces');

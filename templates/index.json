@@ -66,10 +66,10 @@
           "type": "collection",
           "settings": {
             "collection": "",
-            "title_override": "Best sellers",
+            "title_override": "Dresses",
             "subtitle": "",
             "link_label": "Shop now",
-            "fallback_sort": "best-selling"
+            "category": "Dresses", "fallback_sort": "default"
           }
         },
         "collection_3": {

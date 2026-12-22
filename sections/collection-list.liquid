@@ -32,7 +32,9 @@
           assign col_url = col.url | default: routes.collections_url
           if col == blank and block.settings.fallback_sort != blank
             assign col_url = routes.all_products_collection_url
-            if block.settings.fallback_sort != 'default'
+            if block.settings.category != blank
+              assign col_url = col_url | append: '?category=' | append: block.settings.category
+            elsif block.settings.fallback_sort != 'default'
               assign col_url = col_url | append: '?sort_by=' | append: block.settings.fallback_sort
             endif
           endif
