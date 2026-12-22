@@ -11939,3 +11939,15 @@ body:has(.review-form details[open]:focus-within) .sticky-atc {
   }
   .social-story { scroll-snap-align: start; }
 }
+
+.checkout-result {
+  margin-block: 1.5rem 0;
+  padding-block: 1rem;
+  border-block: 1px solid var(--color-border);
+  background: var(--color-surface);
+  text-align: center;
+}
+
+[name="checkout"][aria-busy="true"] {
+  cursor: wait;
+}

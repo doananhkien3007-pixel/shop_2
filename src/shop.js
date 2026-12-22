@@ -127,21 +127,130 @@
   };
 
 
-  document.addEventListener('submit', event => {
-    if (event.target.matches('[data-cart-form]')) event.preventDefault();
-  });
-  document.addEventListener('click', async event => {
-    const button = event.target.closest('[name=checkout]');
-    if (!button) return;
-    event.preventDefault();
-    const summary = Object.entries(bag).map(([id,qty])=>{
-      const {product,variant} = variants.get(id);
-      return product.title+' · '+variant.title+' × '+qty+' — '+money(product.price*qty);
-    }).join('\n');
+  const checkoutStorageKey = 'elan-checkout-attempt';
+  let checkoutInProgress = false;
+
+  function savedCheckout() {
+    try { return JSON.parse(sessionStorage.getItem(checkoutStorageKey)); }
+    catch { return null; }
+  }
+
+  function saveCheckout(attempt) {
     try {
-      await navigator.clipboard.writeText(summary+'\n'+note);
-      button.textContent='Bag copied';
-      setTimeout(()=>button.textContent='Copy bag details',2000);
-    } catch { window.prompt('Copy bag details',summary); }
+      if (attempt) sessionStorage.setItem(checkoutStorageKey, JSON.stringify(attempt));
+      else sessionStorage.removeItem(checkoutStorageKey);
+    } catch {}
+  }
+
+  function checkoutLines(items) {
+    return Object.entries(items).map(([id, quantity]) => ({ id: Number(id), quantity }));
+  }
+
+  document.addEventListener('submit', async event => {
+    const form = event.target;
+    if (!form.matches('[data-cart-form]')) return;
+    event.preventDefault();
+
+    const button = event.submitter;
+    const surface = form.closest('[data-cart-drawer], [data-cart-page]');
+    if (button?.name !== 'checkout' || checkoutInProgress || surface?.ariaBusy === 'true') return;
+
+    const alert = surface.querySelector('[data-cart-error]');
+    alert.hidden = true;
+    checkoutInProgress = true;
+    button.disabled = true;
+    button.setAttribute('aria-busy', 'true');
+
+    try {
+      const items = checkoutLines(bag);
+      const orderNote = form.querySelector('[data-cart-note]')?.value ?? note;
+      const fingerprint = JSON.stringify({ items, orderNote });
+      let pending = savedCheckout();
+      if (pending?.fingerprint !== fingerprint) {
+        pending = { attempt: crypto.randomUUID(), fingerprint, items };
+        saveCheckout(pending);
+      }
+
+      const response = await fetch('/api/checkout', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ items, note: orderNote, attempt: pending.attempt }),
+      });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) {
+        if (data.restart) saveCheckout(null);
+        throw new Error(data.error || 'Checkout is unavailable. Please try again.');
+      }
+      if (typeof data.id !== 'string' || new URL(data.url).origin !== 'https://checkout.stripe.com') {
+        throw new Error('Could not open Stripe Checkout. Please try again.');
+      }
+      saveCheckout({ ...pending, id: data.id });
+      location.assign(data.url);
+    } catch (error) {
+      alert.textContent = error.message === 'Failed to fetch'
+        ? 'Could not reach checkout. Please check your connection and try again.'
+        : error.message;
+      alert.hidden = false;
+    } finally {
+      checkoutInProgress = false;
+      button.disabled = false;
+      button.removeAttribute('aria-busy');
+    }
   });
+
+  function clearPurchasedBag(sessionId) {
+    const pending = savedCheckout();
+    if (pending?.id !== sessionId) return;
+    saveCheckout(null);
+    try {
+      // Preserve edits made in another tab while the customer was on Stripe.
+      const storedBag = JSON.parse(localStorage.getItem(storageKey) || '{}');
+      if (JSON.stringify(checkoutLines(storedBag)) !== JSON.stringify(pending.items)) return;
+      if (JSON.stringify(checkoutLines(bag)) !== JSON.stringify(pending.items)) return;
+      localStorage.removeItem(storageKey);
+      localStorage.removeItem('elan-note');
+    } catch { return; }
+    bag = {};
+    note = '';
+    find('#shopify-section-cart-drawer').outerHTML = renderBag(false);
+    find('#shopify-section-main').outerHTML = renderBag(true);
+    find('#shopify-section-main').querySelectorAll('[data-reveal]').forEach(el => el.removeAttribute('data-reveal'));
+    const count = find('[data-cart-count]');
+    count.textContent = '0';
+    count.hidden = true;
+  }
+
+  async function displayCheckoutResult() {
+    const result = find('[data-checkout-result]');
+    const sessionId = params.get('session_id');
+    if (!result) return;
+    if (params.get('checkout') === 'cancelled') {
+      result.textContent = 'You returned from checkout. Your bag is still saved.';
+      result.hidden = false;
+      history.replaceState(null, '', location.pathname);
+    }
+    if (!sessionId) return;
+
+    result.hidden = false;
+    result.textContent = 'Checking your payment…';
+    try {
+      const response = await fetch('/api/checkout?' + new URLSearchParams({ session_id: sessionId }));
+      const status = await response.json();
+      if (!response.ok) throw new Error(status.error);
+      if (status.paid) {
+        const total = new Intl.NumberFormat('en-GB', {
+          style: 'currency', currency: status.currency.toUpperCase(),
+        }).format(status.total / 100);
+        result.textContent = status.mode === 'test'
+          ? 'Test payment confirmed · ' + total
+          : 'Payment confirmed · ' + total;
+        clearPurchasedBag(sessionId);
+      } else {
+        result.textContent = 'Payment has not been confirmed. Your bag is still saved.';
+      }
+    } catch {
+      result.textContent = 'Payment could not be verified. Reload this page to check again.';
+    }
+  }
+  displayCheckoutResult();
 })();

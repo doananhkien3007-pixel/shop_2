@@ -64,7 +64,7 @@
       "summary": "Order summary",
       "total": "Total",
       "taxes_shipping": "Orders are currently closed.",
-      "checkout": "Copy bag details",
+      "checkout": "Checkout",
       "view_cart": "View bag",
       "remove": "Remove",
       "quantity": "Quantity",
@@ -80,12 +80,12 @@
       "error": "We couldn't add this to your bag. Please try again.",
       "sold_out_variant": "This option is currently unavailable.",
       "saving": "You save {{ amount }}",
-      "secure_checkout": "Orders are currently closed",
+      "secure_checkout": "Secure checkout by Stripe",
       "discount_note": "",
       "update": "Update bag",
       "error_update": "Unable to update your bag. Please try again.",
       "discounts": "Discounts",
-      "shipping_notice": "Save your selection for later."
+      "shipping_notice": "See your total on Stripe before paying."
     },
     "products": {
       "read_more": "Read more",

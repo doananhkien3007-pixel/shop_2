@@ -5,6 +5,7 @@
     "build": "node build.js"
   },
   "dependencies": {
-    "liquidjs": "10.31.1"
+    "liquidjs": "10.31.1",
+    "stripe": "23.4.0"
   }
 }
