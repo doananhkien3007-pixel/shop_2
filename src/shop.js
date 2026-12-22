@@ -181,10 +181,17 @@
         if (data.restart) saveCheckout(null);
         throw new Error(data.error || 'Checkout is unavailable. Please try again.');
       }
-      if (typeof data.id !== 'string' || new URL(data.url).origin !== 'https://checkout.stripe.com') {
+      if (typeof data.id !== 'string') {
         throw new Error('Could not open Stripe Checkout. Please try again.');
       }
       saveCheckout({ ...pending, id: data.id });
+      if (data.completed) {
+        location.assign('bag.html?' + new URLSearchParams({ session_id: data.id }));
+        return;
+      }
+      if (!data.url || new URL(data.url).origin !== 'https://checkout.stripe.com') {
+        throw new Error('Could not open Stripe Checkout. Please try again.');
+      }
       location.assign(data.url);
     } catch (error) {
       alert.textContent = error.message === 'Failed to fetch'
@@ -234,9 +241,16 @@
     result.hidden = false;
     result.textContent = 'Checking your payment…';
     try {
-      const response = await fetch('/api/checkout?' + new URLSearchParams({ session_id: sessionId }));
-      const status = await response.json();
-      if (!response.ok) throw new Error(status.error);
+      const statusUrl = '/api/checkout?' + new URLSearchParams({ session_id: sessionId });
+      let status;
+      // The customer may return before Stripe delivers its webhook.
+      for (let attempt = 0; attempt < 8; attempt++) {
+        const response = await fetch(statusUrl, { cache: 'no-store' });
+        status = await response.json();
+        if (!response.ok) throw new Error(status.error);
+        if (status.status !== 'processing') break;
+        if (attempt < 7) await new Promise(resolve => setTimeout(resolve, 2000));
+      }
       if (status.paid) {
         const total = new Intl.NumberFormat('en-GB', {
           style: 'currency', currency: status.currency.toUpperCase(),
@@ -245,6 +259,13 @@
           ? 'Test payment confirmed · ' + total
           : 'Payment confirmed · ' + total;
         clearPurchasedBag(sessionId);
+        history.replaceState(null, '', location.pathname);
+      } else if (status.status === 'processing') {
+        result.textContent = 'Payment confirmation is pending. Please refresh this page to check again. Do not pay again.';
+      } else if (status.status === 'failed') {
+        if (savedCheckout()?.id === sessionId) saveCheckout(null);
+        result.textContent = 'Payment was not completed. Your bag is saved and you can try again.';
+        history.replaceState(null, '', location.pathname);
       } else {
         result.textContent = 'Payment has not been confirmed. Your bag is still saved.';
       }
