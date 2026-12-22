@@ -1,0 +1,103 @@
+{%- liquid
+  assign icon_name = name | default: 'arrow-right'
+  assign icon_class = class | default: ''
+  assign icon_size = size | default: 20
+-%}
+<svg
+  class="icon icon--{{ icon_name }} {{ icon_class }}"
+  width="{{ icon_size }}"
+  height="{{ icon_size }}"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="1.5"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+  aria-hidden="true"
+  focusable="false"
+>
+  {%- case icon_name -%}
+    {%- when 'search' -%}
+      <circle cx="11" cy="11" r="7"/><path d="m20 20-3.6-3.6"/>
+    {%- when 'user' -%}
+      <circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/>
+    {%- when 'bag' -%}
+      <path d="M5 8h14l1 12.5a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 20.5L5 8Z"/><path d="M8.5 8V6.5a3.5 3.5 0 0 1 7 0V8"/>
+    {%- when 'menu' -%}
+      <path d="M3 7h18M3 12h18M3 17h18"/>
+    {%- when 'close' -%}
+      <path d="M5 5l14 14M19 5 5 19"/>
+    {%- when 'chevron-down' -%}
+      <path d="m6 9 6 6 6-6"/>
+    {%- when 'chevron-left' -%}
+      <path d="m15 6-6 6 6 6"/>
+    {%- when 'chevron-right' -%}
+      <path d="m9 6 6 6-6 6"/>
+    {%- when 'arrow-right' -%}
+      <path d="M4 12h16M14 6l6 6-6 6"/>
+    {%- when 'arrow-left' -%}
+      <path d="M20 12H4M10 6l-6 6 6 6"/>
+    {%- when 'plus' -%}
+      <path d="M12 5v14M5 12h14"/>
+    {%- when 'minus' -%}
+      <path d="M5 12h14"/>
+    {%- when 'pause' -%}
+      <path d="M9 5v14M15 5v14" />
+    {%- when 'play' -%}
+      <path d="M8 5.5v13l11-6.5-11-6.5Z"/>
+    {%- when 'zoom' -%}
+      <circle cx="11" cy="11" r="7"/><path d="m20 20-3.6-3.6M8 11h6M11 8v6"/>
+    {%- when 'check' -%}
+      <path d="m4.5 12.5 5 5 10-11"/>
+    {%- when 'truck' -%}
+      <path d="M2.5 6.5h11v10h-11zM13.5 10h4l3 3.5v3h-7z"/><circle cx="6.5" cy="18" r="2"/><circle cx="17" cy="18" r="2"/>
+    {%- when 'return' -%}
+      <path d="M4 9h11a5 5 0 0 1 0 10H9"/><path d="M8 5 4 9l4 4"/>
+    {%- when 'lock' -%}
+      <rect x="4.5" y="10.5" width="15" height="10" rx="1.5"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/>
+    {%- when 'leaf' -%}
+      <path d="M5 19c0-8 5-13 14-14 0 9-5 14-12 14"/><path d="M5 19c3-4 6-7 10-9"/>
+    {%- when 'gift' -%}
+      <rect x="3.5" y="8" width="17" height="4" rx="1"/><path d="M5 12v8.5h14V12M12 8v12.5"/><path d="M12 8C10.5 4.5 7 4 7 6.5S9.5 8 12 8Zm0 0c1.5-3.5 5-4 5-1.5S14.5 8 12 8Z"/>
+    {%- when 'sparkle' -%}
+      <path d="M12 3c.6 4.8 3.2 7.4 8 8-4.8.6-7.4 3.2-8 8-.6-4.8-3.2-7.4-8-8 4.8-.6 7.4-3.2 8-8Z"/>
+    {%- when 'star' -%}
+      <path d="m12 3.5 2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8-4.3-4.1 5.9-.9L12 3.5Z"/>
+    {%- when 'filter' -%}
+      <path d="M4 6h16M7 12h10M10 18h4"/>
+    {%- when 'trash' -%}
+      <path d="M4 7h16M9 7V4.5h6V7M6.5 7l1 13h9l1-13M10 11v5.5M14 11v5.5"/>
+    {%- when 'copy' -%}
+      <rect x="8.5" y="8.5" width="11" height="11" rx="1.5"/><path d="M15.5 8.5v-3a1.5 1.5 0 0 0-1.5-1.5H5.5A1.5 1.5 0 0 0 4 5.5V14a1.5 1.5 0 0 0 1.5 1.5h3"/>
+    {%- when 'share' -%}
+      <circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="6" r="2.5"/><circle cx="18" cy="18" r="2.5"/><path d="m8.2 10.8 7.6-3.6M8.2 13.2l7.6 3.6"/>
+    {%- when 'external' -%}
+      <path d="M14 4h6v6M20 4l-9 9M18 14v5.5H4.5V6H10"/>
+    {%- when 'email' -%}
+      <rect x="3" y="5.5" width="18" height="13" rx="1.5"/><path d="m3.5 7 8.5 6.5L20.5 7"/>
+    {%- when 'phone' -%}
+      <path d="M6.5 3.5h3l1.5 4-2 1.5a12 12 0 0 0 6 6l1.5-2 4 1.5v3c0 1.1-.9 2-2 2A16.5 16.5 0 0 1 4.5 5.5c0-1.1.9-2 2-2Z"/>
+    {%- when 'pin' -%}
+      <path d="M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.5C5 14.8 12 21 12 21Z"/><circle cx="12" cy="9.5" r="2.5"/>
+    {%- when 'clock' -%}
+      <circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>
+    {%- when 'info' -%}
+      <circle cx="12" cy="12" r="9"/><path d="M12 11v5.5M12 7.5v.5"/>
+    {%- when 'error' -%}
+      <circle cx="12" cy="12" r="9"/><path d="M12 7.5V13M12 16.5v.5"/>
+    {%- when 'instagram' -%}
+      <rect x="3.5" y="3.5" width="17" height="17" rx="4.5"/><circle cx="12" cy="12" r="4"/><path d="M17.2 6.8v.1"/>
+    {%- when 'pinterest' -%}
+      <path d="M9.5 20.5c.6-2.3 1.5-5.3 2.2-8.1-.5-1-1.3-2.4-.4-4 1-1.8 3.8-1.6 3.8 1 0 1.8-1.1 3.9-2.4 3.9-1 0-1.5-.8-1.3-1.8M9.5 20.5C5.8 19.2 4 15.8 4.8 12c.8-4 4.4-7 8.6-6.6 4.3.4 6.9 3.9 6.3 8-.6 3.8-3.9 6.3-7.2 5.5"/>
+    {%- when 'tiktok' -%}
+      <path d="M14 4v10.5a4 4 0 1 1-3.5-4M14 4c.6 2.8 2.4 4.5 5 4.8"/>
+    {%- when 'facebook' -%}
+      <path d="M14.5 8.5H17V5h-2.5A4 4 0 0 0 10.5 9v2.5H8V15h2.5v6H14v-6h2.6l.6-3.5H14V9.3c0-.5.2-.8.5-.8Z"/>
+    {%- when 'youtube' -%}
+      <rect x="2.5" y="6" width="19" height="12" rx="3.5"/><path d="m10 9.2 4.5 2.8L10 14.8V9.2Z"/>
+    {%- when 'x' -%}
+      <path d="M4.5 4.5 19.5 19.5M19.5 4.5 4.5 19.5"/>
+    {%- else -%}
+      <path d="M4 12h16M14 6l6 6-6 6"/>
+  {%- endcase -%}
+</svg>

@@ -1,0 +1,150 @@
+{
+  "sections": {
+    "main": {
+      "type": "main-product",
+      "settings": {
+        "color_scheme": "light",
+        "show_breadcrumbs": true,
+        "media_position": "left",
+        "media_size": "large",
+        "media_ratio": "portrait",
+        "media_fit": "cover",
+        "thumbnails_position": "below",
+        "enable_zoom": true,
+        "enable_video_loop": false,
+        "enable_sticky_atc": true,
+        "show_share": true
+      },
+      "blocks": {
+        "vendor_1": {
+          "type": "vendor",
+          "settings": {}
+        },
+        "title_2": {
+          "type": "title",
+          "settings": {}
+        },
+        "price_3": {
+          "type": "price",
+          "settings": {
+            "show_save": true,
+            "show_sku": true
+          }
+        },
+        "variant_picker_4": {
+          "type": "variant_picker",
+          "settings": {
+            "swatch_trigger": "color, colour, couleur, farbe, colore, m\u00e0u",
+            "show_selected": true
+          }
+        },
+        "size_guide_5": {
+          "type": "size_guide",
+          "settings": {
+            "label": "Size guide",
+            "eyebrow": "Fit & measurements",
+            "heading": "Size guide",
+            "description": "<p>Approximate women\u2019s size conversions. Check the fit notes for each piece.</p>",
+            "footnote": "<p>For help choosing a size, contact customer care with your measurements.</p>"
+          }
+        },
+        "buy_buttons_6": {
+          "type": "buy_buttons",
+          "settings": {
+            "button_label": "Add to bag",
+            "show_price_in_button": false,
+            "show_quantity": true,
+            "show_dynamic_checkout": false,
+            "button_style": "accent"
+          }
+        },
+        "trust_7": {
+          "type": "trust",
+          "settings": {
+            "icon": "truck",
+            "title": "Shipping",
+            "text": "To be confirmed",
+            "policy": "shipping"
+          }
+        },
+        "trust_8": {
+          "type": "trust",
+          "settings": {
+            "icon": "return",
+            "title": "Returns",
+            "text": "Policy pending",
+            "policy": "refund"
+          }
+        },
+        "description_10": {
+          "type": "description",
+          "settings": {
+            "heading": "",
+            "use_product_description": true,
+            "text": "",
+            "compact": true
+          }
+        },
+        "accordion_11": {
+          "type": "accordion",
+          "settings": {
+            "heading": "Materials & care",
+            "open_by_default": false,
+            "use_metafield": true,
+            "metafield_namespace": "custom",
+            "metafield_key": "materials",
+            "extra_notes": "fabric",
+            "content": "<p>Follow the care instructions on the garment label.</p>"
+          }
+        },
+        "accordion_12": {
+          "type": "accordion",
+          "settings": {
+            "heading": "Shipping & returns",
+            "open_by_default": false,
+            "use_metafield": true,
+            "metafield_namespace": "custom",
+            "metafield_key": "shipping",
+            "content": ""
+          }
+        },
+        "accordion_13": {
+          "type": "accordion",
+          "settings": {
+            "heading": "Size & fit",
+            "open_by_default": false,
+            "use_metafield": true,
+            "metafield_namespace": "custom",
+            "metafield_key": "size_fit",
+            "extra_notes": "fit",
+            "content": ""
+          }
+        },
+        "question": {
+          "type": "question",
+          "settings": {
+            "label": "Ask about this piece"
+          }
+        }
+      },
+      "block_order": [
+        "vendor_1",
+        "title_2",
+        "price_3",
+        "description_10",
+        "variant_picker_4",
+        "size_guide_5",
+        "buy_buttons_6",
+        "trust_7",
+        "trust_8",
+        "accordion_13",
+        "accordion_11",
+        "accordion_12",
+        "question"
+      ]
+    }
+  },
+  "order": [
+    "main"
+  ]
+}

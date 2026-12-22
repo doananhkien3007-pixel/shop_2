@@ -1,0 +1,38 @@
+{
+  "type": "footer",
+  "name": "Footer",
+  "sections": {
+    "footer": {
+      "type": "footer",
+      "settings": {
+        "color_scheme": "dark",
+        "brand_text": "Romantic womenswear inspired by English gardens and the details of a vintage wardrobe.",
+        "show_social": true,
+        "show_localization": true,
+        "show_payment_icons": true
+      },
+      "blocks": {
+        "menu_1": {
+          "type": "menu",
+          "settings": {
+            "heading": "Explore",
+            "menu": "footer"
+          }
+        },
+        "care": {
+          "type": "customer_care",
+          "settings": {
+            "heading": "Customer care"
+          }
+        }
+      },
+      "block_order": [
+        "menu_1",
+        "care"
+      ]
+    }
+  },
+  "order": [
+    "footer"
+  ]
+}

@@ -1,0 +1,98 @@
+{%- liquid
+  assign scheme = section.settings.color_scheme | default: 'light'
+  assign media_position = section.settings.media_position | default: 'left'
+  assign image_ratio = section.settings.image_ratio | default: 'portrait'
+  assign heading_tag = section.settings.heading_tag | default: 'h2'
+  assign image = section.settings.image
+  assign image_secondary = section.settings.image_2
+  assign stat_blocks = section.blocks | where: 'type', 'stat'
+-%}
+<section class="section editorial editorial--{{ scheme }} editorial--media-{{ media_position }}">
+  <div class="container">
+    <div class="editorial__grid">
+      <div class="editorial__media" data-reveal>
+        <div class="editorial__image-wrap editorial__image-wrap--{{ image_ratio }}">
+          {%- if image != blank -%}
+            <img
+              src="{{ image | image_url: width: 1200 }}"
+              srcset="{{ image | image_url: width: 500 }} 500w, {{ image | image_url: width: 750 }} 750w, {{ image | image_url: width: 1000 }} 1000w, {{ image | image_url: width: 1300 }} 1300w, {{ image | image_url: width: 1600 }} 1600w"
+              sizes="(min-width: 990px) 52vw, 100vw"
+              width="{{ image.width }}"
+              height="{{ image.height }}"
+              alt="{{ image.alt | escape }}"
+              class="editorial__img"
+              loading="lazy"
+              decoding="async"
+            >
+          {%- else -%}
+            <img
+              src="{{ 'video-frame-08-daisy-closeup-portrait.jpg' | asset_url }}"
+              width="720"
+              height="900"
+              alt=""
+              class="editorial__img"
+              loading="lazy"
+              decoding="async"
+            >
+          {%- endif -%}
+        </div>
+        {%- if image_secondary != blank -%}
+          <div class="editorial__secondary" aria-hidden="true">
+            <img
+              src="{{ image_secondary | image_url: width: 500 }}"
+              srcset="{{ image_secondary | image_url: width: 300 }} 300w, {{ image_secondary | image_url: width: 500 }} 500w, {{ image_secondary | image_url: width: 700 }} 700w"
+              sizes="(min-width: 990px) 18vw, 36vw"
+              width="{{ image_secondary.width }}"
+              height="{{ image_secondary.height }}"
+              alt=""
+              loading="lazy"
+              decoding="async"
+            >
+          </div>
+        {%- endif -%}
+      </div>
+
+      <div class="editorial__content" data-reveal>
+        {%- if section.settings.eyebrow != blank -%}
+          <p class="eyebrow">{{ section.settings.eyebrow | escape }}</p>
+        {%- endif -%}
+        {%- if section.settings.heading != blank -%}
+          <{{ heading_tag }} class="editorial__title">{{ section.settings.heading }}</{{ heading_tag }}>
+        {%- endif -%}
+        {%- if section.settings.text != blank -%}
+          <div class="editorial__text rte">{{ section.settings.text }}</div>
+        {%- endif -%}
+        {%- if stat_blocks.size > 0 -%}
+          <ul class="editorial__stats" role="list">
+            {%- for block in stat_blocks -%}
+              <li class="editorial__stat" {{ block.shopify_attributes }}>
+                <span class="editorial__stat-value">{{ block.settings.value | escape }}</span>
+                <span class="editorial__stat-label">{{ block.settings.label | escape }}</span>
+              </li>
+            {%- endfor -%}
+          </ul>
+        {%- endif -%}
+        {%- if section.settings.button_label != blank or section.settings.button2_label != blank -%}
+          <div class="editorial__actions">
+            {%- if section.settings.button_label != blank -%}
+              <a
+                href="{{ section.settings.button_link | default: routes.all_products_collection_url }}"
+                class="btn btn--{{ section.settings.button_style | default: 'primary' }}"
+              >
+                {{ section.settings.button_label | escape }}
+              </a>
+            {%- endif -%}
+            {%- if section.settings.button2_label != blank -%}
+              <a
+                href="{{ section.settings.button2_link | default: routes.collections_url }}"
+                class="btn btn--{{ section.settings.button2_style | default: 'secondary' }}"
+              >
+                {{ section.settings.button2_label | escape }}
+              </a>
+            {%- endif -%}
+          </div>
+        {%- endif -%}
+      </div>
+    </div>
+  </div>
+</section>

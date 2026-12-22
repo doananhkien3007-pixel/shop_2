@@ -1,0 +1,10 @@
+{
+  "name": "elan-storefront",
+  "private": true,
+  "scripts": {
+    "build": "node build.js"
+  },
+  "dependencies": {
+    "liquidjs": "10.31.1"
+  }
+}

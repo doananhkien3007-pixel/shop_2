@@ -1,0 +1,43 @@
+{%- liquid
+  assign scheme = section.settings.color_scheme | default: 'dark'
+  assign slide_count = section.blocks.size
+-%}
+{%- if section.settings.show_announcement and slide_count > 0 -%}
+  <div
+    class="announcement-bar announcement-bar--{{ scheme }}"
+    data-announcement-bar
+    data-rotate-speed="{{ section.settings.rotate_speed | times: 1000 }}"
+  >
+    <div class="container announcement-bar__inner">
+      <div class="announcement-bar__slides" data-announcement-slides aria-live="polite">
+        {%- for block in section.blocks -%}
+          <div
+            class="announcement-bar__slide{% if forloop.first %} is-active{% endif %}"
+            data-announcement-slide
+            {% unless forloop.first %}aria-hidden="true"{% endunless %}
+            {{ block.shopify_attributes }}
+          >
+            <span>{{ block.settings.text | escape }}</span>
+            {%- if block.settings.link_label != blank and block.settings.link != blank -%}
+              <a href="{{ block.settings.link }}" class="announcement-bar__link">{{ block.settings.link_label | escape }}</a>
+            {%- endif -%}
+          </div>
+        {%- endfor -%}
+      </div>
+
+      {%- if slide_count > 1 -%}
+        <div class="announcement-bar__dots" role="tablist" aria-label="{{ 'general.accessibility.previous' | t }}">
+          {%- for block in section.blocks -%}
+            <button
+              type="button"
+              class="announcement-bar__dot{% if forloop.first %} is-active{% endif %}"
+              data-announcement-dot="{{ forloop.index0 }}"
+              aria-label="{{ 'general.pagination.page' | t: page: forloop.index }}"
+              {% if forloop.first %}aria-current="true"{% endif %}
+            ></button>
+          {%- endfor -%}
+        </div>
+      {%- endif -%}
+    </div>
+  </div>
+{%- endif -%}

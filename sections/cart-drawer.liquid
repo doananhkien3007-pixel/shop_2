@@ -1,0 +1,76 @@
+<dialog
+  class="cart-drawer{% if cart.item_count == 0 %} is-empty{% endif %}"
+  id="CartDrawer"
+  data-cart-drawer
+  data-cart-item-count="{{ cart.item_count }}"
+  aria-label="{{ 'general.cart.title' | t }}"
+>
+  <form class="cart-drawer__inner" action="{{ routes.cart_url }}" method="post" data-cart-form>
+    <div class="cart-drawer__header">
+      <h2 class="cart-drawer__title">
+        {%- if cart.item_count == 0 -%}
+          {{ 'general.cart.title' | t }}
+        {%- else -%}
+          {{ 'general.cart.title_with_count' | t: count: cart.item_count }}
+        {%- endif -%}
+      </h2>
+      <button type="button" class="header-icon" data-cart-drawer-close aria-label="{{ 'general.accessibility.close_cart' | t }}">
+        {% render 'icon', name: 'close', size: 22 %}
+      </button>
+    </div>
+
+    <div class="cart-drawer__body" data-cart-drawer-body>
+      {%- if cart.item_count == 0 -%}
+        <div class="cart-drawer__empty">
+          <span class="cart-drawer__empty-icon">{% render 'icon', name: 'bag', size: 34 %}</span>
+          <p class="cart-drawer__empty-title">{{ 'general.cart.empty' | t }}</p>
+          <p class="cart-drawer__empty-text">{{ 'general.cart.empty_text' | t }}</p>
+        </div>
+      {%- else -%}
+        {% render 'free-shipping-bar' %}
+        <div class="cart-drawer__items">
+          {%- for item in cart.items -%}
+            {% render 'cart-item', item: item %}
+          {%- endfor -%}
+        </div>
+        {% render 'cart-upsell', collection: settings.cart_upsell_collection, limit: 2 %}
+        {%- if settings.show_cart_note -%}
+          <details class="cart-note">
+            <summary class="cart-note__summary">
+              <span>{{ 'general.cart.note' | t }}</span>
+              {% render 'icon', name: 'plus', size: 16 %}
+            </summary>
+            <label class="visually-hidden" for="CartDrawerNote">{{ 'general.cart.note' | t }}</label>
+            <textarea
+              id="CartDrawerNote"
+              class="cart-note__input"
+              name="note"
+              data-cart-note
+              rows="3"
+              placeholder="{{ 'general.cart.note_placeholder' | t }}"
+            >{{ cart.note | escape }}</textarea>
+          </details>
+        {%- endif -%}
+      {%- endif -%}
+    </div>
+
+    <div class="cart-drawer__footer" data-cart-drawer-footer>
+      {%- if cart.item_count == 0 -%}
+        <a href="{{ routes.all_products_collection_url }}" class="btn btn--primary btn--full" data-cart-drawer-close>
+          {{ 'general.cart.continue_shopping' | t }}
+        </a>
+      {%- else -%}
+        <p data-cart-error class="form-message form-message--error" role="alert" hidden></p>
+        {% render 'cart-totals' %}
+        <button type="submit" name="checkout" class="btn btn--accent btn--full">
+          {{ 'general.cart.checkout' | t }}
+          {% render 'icon', name: 'arrow-right', size: 18 %}
+        </button>
+        <div class="cart-drawer__meta">
+          <a href="{{ routes.cart_url }}" class="link-arrow">{{ 'general.cart.view_cart' | t }}</a>
+          <span class="cart-drawer__secure">{% render 'icon', name: 'lock', size: 14 %} {{ 'general.cart.secure_checkout' | t }}</span>
+        </div>
+      {%- endif -%}
+    </div>
+  </form>
+</dialog>

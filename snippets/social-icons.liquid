@@ -1,0 +1,54 @@
+{%- comment -%} Renders configured social links. {%- endcomment -%}
+{%- liquid
+  assign social_class = class | default: ''
+  assign has_social = false
+  if settings.social_instagram_link != blank or settings.social_pinterest_link != blank or settings.social_tiktok_link != blank or settings.social_facebook_link != blank or settings.social_youtube_link != blank or settings.social_x_link != blank
+    assign has_social = true
+  endif
+-%}
+{%- if has_social -%}
+  <ul class="social-links {{ social_class }}" role="list">
+    {%- if settings.social_instagram_link != blank -%}
+      <li>
+        <a href="{{ settings.social_instagram_link }}" target="_blank" rel="noopener" aria-label="Instagram">
+          {% render 'icon', name: 'instagram', size: 18 %}
+        </a>
+      </li>
+    {%- endif -%}
+    {%- if settings.social_pinterest_link != blank -%}
+      <li>
+        <a href="{{ settings.social_pinterest_link }}" target="_blank" rel="noopener" aria-label="Pinterest">
+          {% render 'icon', name: 'pinterest', size: 18 %}
+        </a>
+      </li>
+    {%- endif -%}
+    {%- if settings.social_tiktok_link != blank -%}
+      <li>
+        <a href="{{ settings.social_tiktok_link }}" target="_blank" rel="noopener" aria-label="TikTok">
+          {% render 'icon', name: 'tiktok', size: 18 %}
+        </a>
+      </li>
+    {%- endif -%}
+    {%- if settings.social_facebook_link != blank -%}
+      <li>
+        <a href="{{ settings.social_facebook_link }}" target="_blank" rel="noopener" aria-label="Facebook">
+          {% render 'icon', name: 'facebook', size: 18 %}
+        </a>
+      </li>
+    {%- endif -%}
+    {%- if settings.social_youtube_link != blank -%}
+      <li>
+        <a href="{{ settings.social_youtube_link }}" target="_blank" rel="noopener" aria-label="YouTube">
+          {% render 'icon', name: 'youtube', size: 18 %}
+        </a>
+      </li>
+    {%- endif -%}
+    {%- if settings.social_x_link != blank -%}
+      <li>
+        <a href="{{ settings.social_x_link }}" target="_blank" rel="noopener" aria-label="X">
+          {% render 'icon', name: 'x', size: 16 %}
+        </a>
+      </li>
+    {%- endif -%}
+  </ul>
+{%- endif -%}

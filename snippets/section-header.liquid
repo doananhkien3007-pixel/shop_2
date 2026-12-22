@@ -1,0 +1,29 @@
+{%- comment -%}
+  Reusable section heading.
+  Accepts: eyebrow, heading, text, button_label, button_link, alignment ('left'|'center'), heading_tag, class
+{%- endcomment -%}
+{%- liquid
+  assign header_alignment = alignment | default: 'left'
+  assign header_tag = heading_tag | default: 'h2'
+-%}
+{%- if eyebrow != blank or heading != blank or text != blank or button_label != blank -%}
+  <header class="section-header section-header--{{ header_alignment }}{% if class %} {{ class }}{% endif %}" data-reveal>
+    <div class="section-header__text">
+      {%- if eyebrow != blank -%}
+        <p class="eyebrow">{{ eyebrow | escape }}</p>
+      {%- endif -%}
+      {%- if heading != blank -%}
+        <{{ header_tag }} class="section-header__title">{{ heading }}</{{ header_tag }}>
+      {%- endif -%}
+      {%- if text != blank -%}
+        <div class="section-header__description rte">{{ text }}</div>
+      {%- endif -%}
+    </div>
+    {%- if button_label != blank -%}
+      <a href="{{ button_link | default: routes.all_products_collection_url }}" class="link-arrow section-header__link">
+        <span>{{ button_label | escape }}</span>
+        {% render 'icon', name: 'arrow-right', size: 18 %}
+      </a>
+    {%- endif -%}
+  </header>
+{%- endif -%}

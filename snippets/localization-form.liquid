@@ -1,0 +1,85 @@
+{%- comment -%}
+  Renders language and country/currency selectors.
+  Accepts:
+  - form_id: {String} unique id prefix
+  - show_language: {Boolean}
+  - show_country: {Boolean}
+  - class: {String} optional class
+{%- endcomment -%}
+{%- liquid
+  assign localization_id = form_id | default: 'localization'
+  assign language_enabled = show_language | default: true, allow_false: true
+  assign country_enabled = show_country | default: true, allow_false: true
+  assign show_language_selector = false
+  assign show_country_selector = false
+  if language_enabled and localization.available_languages.size > 1
+    assign show_language_selector = true
+  endif
+  if country_enabled and localization.available_countries.size > 1
+    assign show_country_selector = true
+  endif
+-%}
+{%- if show_language_selector or show_country_selector -%}
+  <form>
+    {%- if show_language_selector -%}
+      <div class="localization-form__field">
+        <label class="visually-hidden" for="{{ localization_id }}-language">
+          {{- 'general.localization.language' | t -}}
+        </label>
+        <div class="select-wrap select-wrap--minimal">
+          <select
+            id="{{ localization_id }}-language"
+            name="language_code"
+            class="localization-form__select"
+            data-localization-select
+          >
+            {%- for language in localization.available_languages -%}
+              <option
+                value="{{ language.iso_code }}"
+                lang="{{ language.iso_code }}"
+                {% if language.iso_code == localization.language.iso_code %}
+                  selected
+                {% endif %}
+              >
+                {{ language.endonym_name | capitalize }}
+              </option>
+            {%- endfor -%}
+          </select>
+          {% render 'icon', name: 'chevron-down', size: 14 %}
+        </div>
+      </div>
+    {%- endif -%}
+
+    {%- if show_country_selector -%}
+      <div class="localization-form__field">
+        <label class="visually-hidden" for="{{ localization_id }}-country">
+          {{- 'general.localization.country' | t -}}
+        </label>
+        <div class="select-wrap select-wrap--minimal">
+          <select
+            id="{{ localization_id }}-country"
+            name="country_code"
+            class="localization-form__select"
+            data-localization-select
+          >
+            {%- for country in localization.available_countries -%}
+              <option
+                value="{{ country.iso_code }}"
+                {% if country.iso_code == localization.country.iso_code %}
+                  selected
+                {% endif %}
+              >
+                {{ country.name }} ({{ country.currency.iso_code }} {{ country.currency.symbol }})
+              </option>
+            {%- endfor -%}
+          </select>
+          {% render 'icon', name: 'chevron-down', size: 14 %}
+        </div>
+      </div>
+    {%- endif -%}
+
+    <noscript>
+      <button type="submit" class="btn btn--secondary btn--small">{{ 'general.search.submit' | t }}</button>
+    </noscript>
+  </form>
+{%- endif -%}

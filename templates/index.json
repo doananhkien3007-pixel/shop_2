@@ -1,0 +1,156 @@
+{
+  "sections": {
+    "hero": {
+      "type": "campaign",
+      "settings": {
+        "main_heading": true,
+        "height": 85,
+        "shade": 35,
+        "show_preview": true,
+        "label": "The countryside collection"
+      },
+      "blocks": {
+        "lake": {
+          "type": "slide",
+          "settings": {
+            "kicker": "The countryside collection",
+            "heading": "In <em>Bloom</em>",
+            "button_label": "Shop the collection",
+            "artwork": "garden",
+            "use_campaign_video": true,
+            "newest_first": false
+          }
+        },
+        "floral": {
+          "type": "slide",
+          "settings": {
+            "kicker": "The finer details",
+            "heading": "Lace <em>& bows</em>",
+            "button_label": "Shop new arrivals",
+            "newest_first": true,
+            "artwork": "detail"
+          }
+        }
+      },
+      "block_order": [
+        "lake",
+        "floral"
+      ]
+    },
+    "collections": {
+      "type": "collection-list",
+      "settings": {
+        "eyebrow": "",
+        "heading": "",
+        "compact_links": true,
+        "text": "",
+        "alignment": "center",
+        "heading_tag": "h2",
+        "columns": "3",
+        "image_ratio": "portrait",
+        "show_count": false,
+        "color_scheme": "light"
+      },
+      "blocks": {
+        "collection_1": {
+          "type": "collection",
+          "settings": {
+            "collection": "",
+            "title_override": "New arrivals",
+            "subtitle": "",
+            "link_label": "Shop now",
+            "fallback_sort": "created-descending"
+          }
+        },
+        "collection_2": {
+          "type": "collection",
+          "settings": {
+            "collection": "",
+            "title_override": "Best sellers",
+            "subtitle": "",
+            "link_label": "Shop now",
+            "fallback_sort": "best-selling"
+          }
+        },
+        "collection_3": {
+          "type": "collection",
+          "settings": {
+            "collection": "",
+            "title_override": "All pieces",
+            "subtitle": "",
+            "link_label": "Shop now",
+            "fallback_sort": "default"
+          }
+        }
+      },
+      "block_order": [
+        "collection_1",
+        "collection_2",
+        "collection_3"
+      ]
+    },
+    "featured": {
+      "type": "featured-collection",
+      "settings": {
+        "products_to_show": 4,
+        "columns": "4",
+        "layout": "grid",
+        "color_scheme": "light",
+        "eyebrow": "",
+        "heading": "The <em>\u00c9lan</em> edit",
+        "text": "",
+        "button_label": "Shop all",
+        "alignment": "left",
+        "heading_tag": "h2",
+        "collection": ""
+      }
+    },
+    "look": {
+      "type": "shop-the-look",
+      "settings": {
+        "layout": "image_right",
+        "image_ratio": "portrait",
+        "color_scheme": "surface",
+        "eyebrow": "The lookbook",
+        "heading": "An afternoon <em>in lace</em>",
+        "text": "<p>A ribbon at the waist, a little lace at the collar. Our countryside edit takes its cue from the light on a late-summer meadow.</p>",
+        "heading_tag": "h2",
+        "button_style": "secondary",
+        "source": "blocks",
+        "metafield_namespace": "custom",
+        "metafield_key": "look_products",
+        "max_products": 3,
+        "show_numbers": true,
+        "show_product_list": true,
+        "hide_if_empty": false,
+        "collection": "",
+        "button_label": "Explore all pieces",
+        "show_catalog": true
+      }
+    },
+    "atelier": {
+      "type": "image-with-text",
+      "settings": {
+        "media_position": "left",
+        "image_ratio": "square",
+        "color_scheme": "light",
+        "eyebrow": "Our story",
+        "heading": "A little <em>nostalgia</em>",
+        "text": "<p>A velvet ribbon, the scalloped edge of a collar, the last light on a meadow. \u00c9lan borrows little details from vintage English wardrobes and gives them a place in everyday dressing.</p>",
+        "heading_tag": "h2",
+        "button_label": "",
+        "button_style": "secondary",
+        "button2_style": "secondary"
+      },
+      "blocks": {},
+      "block_order": []
+    }
+  },
+  "order": [
+    "hero",
+    "collections",
+    "featured",
+    "look",
+    "atelier"
+  ]
+}

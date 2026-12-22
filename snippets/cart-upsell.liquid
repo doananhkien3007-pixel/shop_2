@@ -1,0 +1,79 @@
+{%- comment -%}
+  Compact cross-sell list for the cart drawer and cart page.
+  Accepts:
+  - collection: {Object} collection
+  - heading: {String} optional heading
+{%- endcomment -%}
+{%- liquid
+  assign upsell_products = collection.products | default: cart.items.first.product.metafields.custom.look_products.value
+  assign upsell_heading = heading | default: settings.cart_upsell_heading
+  assign upsell_limit = limit | default: 3
+-%}
+{%- if upsell_products != blank -%}
+  {%- capture upsell_items -%}
+    {%- assign shown = 0 -%}
+    {%- for product in upsell_products limit: 12 -%}
+      {%- assign in_cart = false -%}
+      {%- for item in cart.items -%}
+        {%- if item.product_id == product.id -%}
+          {%- assign in_cart = true -%}
+          {%- break -%}
+        {%- endif -%}
+      {%- endfor -%}
+      {%- if in_cart or product.available == false -%}{%- continue -%}{%- endif -%}
+      {%- assign shown = shown | plus: 1 -%}
+      {%- if shown > upsell_limit -%}{%- break -%}{%- endif -%}
+      <li class="cart-upsell__item">
+        <a href="{{ product.url }}" class="cart-upsell__media" tabindex="-1" aria-hidden="true">
+          {%- if product.featured_image != blank -%}
+            <img
+              src="{{ product.featured_image | image_url: width: 160 }}"
+              srcset="{{ product.featured_image | image_url: width: 100 }} 100w, {{ product.featured_image | image_url: width: 160 }} 160w, {{ product.featured_image | image_url: width: 240 }} 240w"
+              sizes="64px"
+              width="{{ product.featured_image.width }}"
+              height="{{ product.featured_image.height }}"
+              alt=""
+              loading="lazy"
+              decoding="async"
+            >
+          {%- else -%}
+            {{ 'product-apparel-2' | placeholder_svg_tag: 'cart-upsell__placeholder' }}
+          {%- endif -%}
+        </a>
+        <div class="cart-upsell__info">
+          <a href="{{ product.url }}" class="cart-upsell__title">{{ product.title }}</a>
+          {% render 'price', product: product %}
+        </div>
+        {%- if product.has_only_default_variant -%}
+          <button
+            type="button"
+            class="cart-upsell__add"
+            data-quick-add="{{ product.first_available_variant.id }}"
+            data-quick-add-label="{{ 'general.products.add_to_bag' | t }}"
+            aria-label="{{ 'general.products.quick_add' | t }}: {{ product.title | escape }}"
+          >
+            {% render 'icon', name: 'plus', size: 16 %}
+          </button>
+        {%- else -%}
+          <button
+            type="button"
+            class="cart-upsell__add"
+            data-quick-view
+            data-product-url="{{ product.url }}"
+            aria-label="{{ 'general.products.choose_options' | t }}: {{ product.title | escape }}"
+          >
+            {% render 'icon', name: 'plus', size: 16 %}
+          </button>
+        {%- endif -%}
+      </li>
+    {%- endfor -%}
+  {%- endcapture -%}
+  {%- if shown > 0 -%}
+    <div class="cart-upsell">
+      <p class="cart-upsell__heading">{{ upsell_heading | escape }}</p>
+      <ul class="cart-upsell__list" role="list">
+        {{ upsell_items }}
+      </ul>
+    </div>
+  {%- endif -%}
+{%- endif -%}

@@ -1,0 +1,22 @@
+{%- liquid
+  assign fallback_frames = 'video-frame-01-wings-sky-portrait.jpg,video-frame-04-lace-bow-detail-portrait.jpg,video-frame-03-meadow-walk-portrait.jpg,video-frame-07-golden-hour-portrait.jpg' | split: ','
+  assign frame_index = index | default: 0 | modulo: fallback_frames.size
+  assign fallback_frame = fallback_frames[frame_index]
+-%}
+<article class="product-card product-card--placeholder" aria-hidden="true">
+  <div class="product-card__media product-card__media--{{ settings.card_image_ratio }}">
+    <img
+      src="{{ fallback_frame | asset_url }}"
+      width="720"
+      height="900"
+      alt=""
+      class="product-card__img product-card__img--primary"
+      loading="lazy"
+      decoding="async"
+    >
+  </div>
+  <div class="product-card__content">
+    <h3 class="product-card__title">{{ 'general.products.view_product' | t }}</h3>
+    <span class="price"><span class="price__current">—</span></span>
+  </div>
+</article>

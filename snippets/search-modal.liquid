@@ -1,0 +1,85 @@
+<dialog class="search-modal" id="SearchModal" data-search-modal aria-label="{{ 'general.accessibility.search' | t }}">
+  <div class="search-modal__inner">
+    <div class="container">
+      <div class="search-modal__header">
+        <form action="{{ routes.search_url }}" method="get" class="search-modal__form" role="search">
+          <span class="search-modal__icon">{% render 'icon', name: 'search', size: 26 %}</span>
+          <label class="visually-hidden" for="SearchModalInput">{{ 'general.search.title' | t }}</label>
+          <input
+            id="SearchModalInput"
+            type="search"
+            name="q"
+            class="search-modal__input"
+            placeholder="{{ 'general.search.placeholder' | t }}"
+            autocomplete="off"
+            autocorrect="off"
+            spellcheck="false"
+            data-search-input
+            aria-controls="PredictiveSearchResults"
+            aria-expanded="false"
+          >
+          <button type="button" class="search-modal__clear" data-search-clear aria-label="{{ 'general.search.clear' | t }}" hidden>
+            {% render 'icon', name: 'close', size: 18 %}
+          </button>
+          <button type="submit" class="btn btn--primary btn--small search-modal__submit">{{ 'general.search.submit' | t }}</button>
+        </form>
+        <button type="button" class="header-icon search-modal__close" data-search-close aria-label="{{ 'general.accessibility.close' | t }}">
+          {% render 'icon', name: 'close', size: 24 %}
+        </button>
+      </div>
+
+      <div class="search-modal__body">
+        <div class="predictive-search" id="PredictiveSearchResults" data-predictive-results aria-live="polite"></div>
+
+        <div class="search-modal__initial" data-search-initial>
+          {%- assign popular_terms = settings.search_popular_searches | split: ',' -%}
+          {%- if popular_terms.size > 0 -%}
+            <p class="eyebrow">{{ 'general.search.popular' | t }}</p>
+            <ul class="search-modal__popular" role="list">
+              {%- for term in popular_terms -%}
+                {%- assign clean_term = term | strip -%}
+                {%- if clean_term != blank -%}
+                  <li>
+                    <a href="{{ routes.search_url }}?q={{ clean_term | url_encode }}">{{ clean_term }}</a>
+                  </li>
+                {%- endif -%}
+              {%- endfor -%}
+            </ul>
+          {%- endif -%}
+
+          <div class="search-modal__featured">
+            <p class="eyebrow">{{ 'general.navigation.collections' | t }}</p>
+            <ul class="search-modal__collections" role="list">
+              {%- assign search_menu = linklists['main-menu'] -%}
+              {%- if search_menu != blank and search_menu.links.size > 0 -%}
+                {%- assign shown_collections = 0 -%}
+                {%- for link in search_menu.links -%}
+                  {%- if link.links.size > 0 -%}
+                    {%- for child in link.links limit: 2 -%}
+                      {%- if shown_collections < 4 -%}
+                        <li>
+                          <a href="{{ child.url }}">
+                            <span>{{ child.title }}</span>
+                            {% render 'icon', name: 'arrow-right', size: 16 %}
+                          </a>
+                        </li>
+                        {%- assign shown_collections = shown_collections | plus: 1 -%}
+                      {%- endif -%}
+                    {%- endfor -%}
+                  {%- endif -%}
+                {%- endfor -%}
+              {%- else -%}
+                <li>
+                  <a href="{{ routes.all_products_collection_url }}">
+                    <span>{{ 'general.navigation.shop' | t }}</span>
+                    {% render 'icon', name: 'arrow-right', size: 16 %}
+                  </a>
+                </li>
+              {%- endif -%}
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</dialog>

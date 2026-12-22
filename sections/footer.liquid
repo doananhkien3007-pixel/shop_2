@@ -1,0 +1,187 @@
+{%- liquid
+  assign guide_id = 'FooterGuide-' | append: section.id
+  assign scheme = section.settings.color_scheme | default: 'dark'
+  assign brand_text = section.settings.brand_text | default: shop.description
+  if brand_text == blank
+    assign brand_text = 'general.meta.default_description' | t
+  endif
+-%}
+<footer class="site-footer site-footer--{{ scheme }}" data-footer>
+  <div class="container">
+    <div class="site-footer__top">
+      <div class="site-footer__brand">
+        <a href="{{ routes.root_url }}" class="site-footer__logo" aria-label="{{ shop.name | escape }} — {{ 'general.navigation.home' | t }}">
+          {%- if scheme == 'dark' and settings.logo_inverse != blank -%}
+            <img
+              src="{{ settings.logo_inverse | image_url: width: 360 }}"
+              srcset="{{ settings.logo_inverse | image_url: width: 180 }} 180w, {{ settings.logo_inverse | image_url: width: 360 }} 360w, {{ settings.logo_inverse | image_url: width: 540 }} 540w"
+              sizes="(min-width: 990px) {{ settings.logo_width }}px, {{ settings.logo_width_mobile }}px"
+              width="{{ settings.logo_inverse.width }}"
+              height="{{ settings.logo_inverse.height }}"
+              alt="{{ shop.name | escape }}"
+              loading="lazy"
+            >
+          {%- elsif settings.logo != blank -%}
+            <img
+              src="{{ settings.logo | image_url: width: 360 }}"
+              srcset="{{ settings.logo | image_url: width: 180 }} 180w, {{ settings.logo | image_url: width: 360 }} 360w, {{ settings.logo | image_url: width: 540 }} 540w"
+              sizes="(min-width: 990px) {{ settings.logo_width }}px, {{ settings.logo_width_mobile }}px"
+              width="{{ settings.logo.width }}"
+              height="{{ settings.logo.height }}"
+              alt="{{ shop.name | escape }}"
+              loading="lazy"
+            >
+          {%- else -%}
+            <span class="site-footer__logo-text">{{ shop.name }}</span>
+          {%- endif -%}
+        </a>
+        {%- if brand_text != blank -%}
+          <div class="site-footer__tagline rte">{{ brand_text }}</div>
+        {%- endif -%}
+        {%- if section.settings.show_social -%}
+          {% render 'social-icons', class: 'social-links--footer' %}
+        {%- endif -%}
+      </div>
+
+      <div class="site-footer__columns">
+        {%- for block in section.blocks -%}
+          {%- case block.type -%}
+            {%- when 'customer_care' -%}
+              {%- assign support_url = block.settings.contact_link | default: pages.contact.url -%}
+              <div class="site-footer__column" {{ block.shopify_attributes }}>
+                <h2 class="site-footer__heading">{{ block.settings.heading | escape }}</h2>
+                <ul class="site-footer__links" role="list">
+                  <li>{% render 'size-guide-trigger', guide_id: guide_id %}</li>
+                  {%- if shop.shipping_policy.url != blank -%}
+                    <li><a href="{{ shop.shipping_policy.url }}">{{ shop.shipping_policy.title | escape }}</a></li>
+                  {%- endif -%}
+                  {%- if shop.refund_policy.url != blank -%}
+                    <li><a href="{{ shop.refund_policy.url }}">{{ shop.refund_policy.title | escape }}</a></li>
+                  {%- endif -%}
+                  {%- if support_url != blank -%}
+                    <li><a href="{{ support_url | escape }}">{{ 'general.navigation.contact' | t }}</a></li>
+                  {%- elsif shop.email != blank -%}
+                    <li><a href="mailto:{{ shop.email | escape }}">{{ 'general.navigation.contact' | t }}</a></li>
+                  {%- endif -%}
+                </ul>
+              </div>
+            {%- when 'menu' -%}
+              {%- assign footer_menu = linklists[block.settings.menu] -%}
+              <div class="site-footer__column" {{ block.shopify_attributes }}>
+                {%- if block.settings.heading != blank -%}
+                  <h2 class="site-footer__heading">{{ block.settings.heading | escape }}</h2>
+                {%- endif -%}
+                {%- if footer_menu != blank and footer_menu.links.size > 0 -%}
+                  <ul class="site-footer__links" role="list">
+                    {%- for link in footer_menu.links -%}
+                      <li><a href="{{ link.url }}">{{ link.title }}</a></li>
+                    {%- endfor -%}
+                  </ul>
+                {%- else -%}
+                  <ul class="site-footer__links" role="list">
+                    <li><a href="{{ routes.all_products_collection_url }}">{{ 'general.navigation.shop' | t }}</a></li>
+                    {%- if pages['lookbook'] != blank -%}
+                      <li><a href="{{ pages['lookbook'].url }}">{{ 'general.navigation.lookbook' | t }}</a></li>
+                    {%- endif -%}
+                    {%- if pages['about-us'] != blank or pages['about'] != blank -%}
+                      <li>
+                        <a href="{% if pages['about-us'] != blank %}{{ pages['about-us'].url }}{% else %}{{ pages['about'].url }}{% endif %}">
+                          {{ 'general.navigation.about' | t }}
+                        </a>
+                      </li>
+                    {%- endif -%}
+                    {%- if pages['faq'] != blank -%}
+                      <li><a href="{{ pages['faq'].url }}">FAQ</a></li>
+                    {%- endif -%}
+                    {%- if pages['contact'] != blank -%}
+                      <li><a href="{{ pages['contact'].url }}">{{ 'general.navigation.contact' | t }}</a></li>
+                    {%- endif -%}
+                  </ul>
+                {%- endif -%}
+              </div>
+
+            {%- when 'text' -%}
+              <div class="site-footer__column" {{ block.shopify_attributes }}>
+                {%- if block.settings.heading != blank -%}
+                  <h2 class="site-footer__heading">{{ block.settings.heading | escape }}</h2>
+                {%- endif -%}
+                <div class="site-footer__text rte">{{ block.settings.text }}</div>
+              </div>
+
+            {%- when 'newsletter' -%}
+              <div class="site-footer__column site-footer__column--newsletter" {{ block.shopify_attributes }}>
+                {%- if block.settings.heading != blank -%}
+                  <h2 class="site-footer__heading">{{ block.settings.heading | escape }}</h2>
+                {%- endif -%}
+                {%- if block.settings.text != blank -%}
+                  <div class="site-footer__text rte">{{ block.settings.text }}</div>
+                {%- endif -%}
+                <form class="newsletter-form newsletter-form--footer">
+                  <input type="hidden" name="contact[tags]" value="newsletter">
+                  <div class="newsletter-form__field">
+                    <label class="visually-hidden" for="FooterNewsletterEmail-{{ block.id }}">
+                      {{- 'general.newsletter.placeholder' | t -}}
+                    </label>
+                    <input
+                      id="FooterNewsletterEmail-{{ block.id }}"
+                      type="email"
+                      name="contact[email]"
+                      class="newsletter-form__input"
+                      value="{{ form.email }}"
+                      placeholder="{{ 'general.newsletter.placeholder' | t }}"
+                      autocomplete="email"
+                      required
+                    >
+                    <button type="submit" class="newsletter-form__submit" aria-label="{{ 'general.newsletter.submit' | t }}">
+                      {% render 'icon', name: 'arrow-right', size: 20 %}
+                    </button>
+                  </div>
+                  {%- if form.success -%}
+                    <p class="form-message form-message--success" role="status">{{ 'general.newsletter.success' | t }}</p>
+                  {%- elsif form.errors -%}
+                    <p class="form-message form-message--error" role="alert">{{ 'general.newsletter.error' | t }}</p>
+                  {%- endif -%}
+                </form>
+              </div>
+          {%- endcase -%}
+        {%- endfor -%}
+      </div>
+    </div>
+
+    <div class="site-footer__bottom">
+      <p class="site-footer__copyright">
+        &copy; {{ 'now' | date: '%Y' }} {{ shop.name }}. All rights reserved.
+      </p>
+
+      {%- assign care_block = section.blocks | where: 'type', 'customer_care' | first -%}
+      {%- if shop.policies.size > 0 -%}
+        <ul class="site-footer__policies" role="list">
+          {%- for policy in shop.policies -%}
+            {%- if care_block and policy.url == shop.shipping_policy.url -%}{%- continue -%}{%- endif -%}
+            {%- if care_block and policy.url == shop.refund_policy.url -%}{%- continue -%}{%- endif -%}
+            {%- if policy != blank -%}
+              <li><a href="{{ policy.url }}">{{ policy.title }}</a></li>
+            {%- endif -%}
+          {%- endfor -%}
+        </ul>
+      {%- endif -%}
+
+      {%- if section.settings.show_localization -%}
+        <div class="site-footer__localization">
+          {% render 'localization-form', form_id: 'FooterLocalization', show_language: true, show_country: true %}
+        </div>
+      {%- endif -%}
+    </div>
+
+    {%- if section.settings.show_payment_icons and shop.enabled_payment_types.size > 0 -%}
+      <div class="site-footer__payments" aria-label="Accepted payment methods">
+        {%- for type in shop.enabled_payment_types -%}
+          {{ type | payment_type_svg_tag: class: 'payment-icon' }}
+        {%- endfor -%}
+      </div>
+    {%- endif -%}
+  </div>
+</footer>
+{%- if care_block -%}
+  {% render 'size-guide', guide_id: guide_id %}
+{%- endif -%}

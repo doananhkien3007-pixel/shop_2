@@ -1,0 +1,12 @@
+{%- liquid
+  assign score = product.metafields.reviews.rating.value
+  assign votes = product.metafields.reviews.rating_count.value | plus: 0
+  assign maximum = score.scale_max | plus: 0
+  assign value = score.rating | plus: 0
+-%}
+{%- if votes > 0 and maximum > 0 and value > 0 and value <= maximum -%}
+  <span class="product-rating">
+    <span class="rating-stars" aria-hidden="true" style="--rating-fill: {{ value | times: 100.0 | divided_by: maximum }}%">★★★★★</span>
+    <span>{{ value | round: 1 }}<span class="visually-hidden"> / {{ maximum }}</span> ({{ votes }})</span>
+  </span>
+{%- endif -%}

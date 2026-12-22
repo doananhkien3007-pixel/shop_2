@@ -1,0 +1,126 @@
+{%- liquid
+  assign scheme = section.settings.color_scheme | default: 'light'
+  assign show_note = section.settings.show_note
+  if show_note == nil
+    assign show_note = true
+  endif
+  assign upsell_collection = section.settings.upsell_collection | default: settings.cart_upsell_collection
+  assign upsell_products = upsell_collection.products | default: cart.items.first.product.metafields.custom.look_products.value
+  assign upsell_limit = 4
+-%}
+<section class="cart-page cart-page--{{ scheme }}" data-cart-page data-section-id="{{ section.id }}">
+  <div class="container">
+    {%- if section.settings.show_breadcrumbs -%}
+      {% render 'breadcrumbs' %}
+    {%- endif -%}
+
+    <header class="cart-page__header" data-reveal>
+      <h1 class="cart-page__title">
+        {{ 'general.cart.title' | t }}
+        <span class="cart-page__count" data-cart-page-count>({{ cart.item_count }})</span>
+      </h1>
+      {%- if cart.item_count > 0 -%}
+        <a href="{{ routes.all_products_collection_url }}" class="link-arrow cart-summary__continue">
+          {% render 'icon', name: 'arrow-left', size: 17 %}
+          <span>{{ 'general.cart.continue_shopping' | t }}</span>
+        </a>
+      {%- endif -%}
+    </header>
+
+    {%- if cart.item_count == 0 -%}
+      <div class="cart-empty" data-reveal>
+        <span class="cart-empty__icon">{% render 'icon', name: 'bag', size: 38 %}</span>
+        <h2 class="cart-empty__title">{{ 'general.cart.empty' | t }}</h2>
+        <p class="cart-empty__text">{{ 'general.cart.empty_text' | t }}</p>
+        <a href="{{ routes.all_products_collection_url }}" class="btn btn--primary">{{ 'general.cart.continue_shopping' | t }}</a>
+      </div>
+    {%- else -%}
+      <div class="cart-page__layout">
+        <form action="{{ routes.cart_url }}" method="post" class="cart-page__items" data-cart-form id="CartForm-{{ section.id }}">
+          {%- for item in cart.items -%}
+            {% render 'cart-item', item: item %}
+          {%- endfor -%}
+
+          {%- if settings.show_cart_note and show_note -%}
+            <details class="cart-note" {% if cart.note != blank %}open{% endif %}>
+              <summary class="cart-note__summary">
+                <span>{{ 'general.cart.note' | t }}</span>
+                {% render 'icon', name: 'plus', size: 16 %}
+              </summary>
+              <label class="visually-hidden" for="CartPageNote">{{ 'general.cart.note' | t }}</label>
+              <textarea
+                id="CartPageNote"
+                class="cart-note__input"
+                name="note"
+                data-cart-note
+                rows="3"
+                placeholder="{{ 'general.cart.note_placeholder' | t }}"
+              >{{ cart.note | escape }}</textarea>
+            </details>
+          {%- endif -%}
+        </form>
+
+        <aside class="cart-summary" aria-label="{{ 'general.cart.summary' | t }}">
+          <h2 class="cart-summary__title">{{ 'general.cart.summary' | t }}</h2>
+          {% render 'free-shipping-bar' %}
+
+          {% render 'cart-totals' %}
+          <noscript>
+            <button type="submit" name="update" form="CartForm-{{ section.id }}" class="btn btn--secondary btn--full">{{ 'general.cart.update' | t }}</button>
+          </noscript>
+          <button type="submit" name="checkout" form="CartForm-{{ section.id }}" class="btn btn--accent btn--large btn--full">
+            {{ 'general.cart.checkout' | t }}
+            {% render 'icon', name: 'arrow-right', size: 18 %}
+          </button>
+
+          <p class="cart-summary__secure">
+            {% render 'icon', name: 'lock', size: 14 %}
+            <span>{{ 'general.cart.secure_checkout' | t }}</span>
+          </p>
+
+          {%- if shop.enabled_payment_types.size > 0 -%}
+            <div class="cart-summary__payments" aria-label="Accepted payment methods">
+              {%- for type in shop.enabled_payment_types -%}
+                {{ type | payment_type_svg_tag: class: 'payment-icon' }}
+              {%- endfor -%}
+            </div>
+          {%- endif -%}
+
+          {%- if section.settings.show_express_checkout and additional_checkout_buttons -%}
+            <div class="cart-page__express">{{ content_for_additional_checkout_buttons }}</div>
+          {%- endif -%}
+        </aside>
+      </div>
+
+      {%- if section.settings.show_upsell and upsell_products != blank -%}
+        {%- capture upsell_cards -%}
+          {%- assign shown = 0 -%}
+          {%- for product in upsell_products limit: 12 -%}
+            {%- assign in_cart = false -%}
+            {%- for item in cart.items -%}
+              {%- if item.product_id == product.id -%}
+                {%- assign in_cart = true -%}
+                {%- break -%}
+              {%- endif -%}
+            {%- endfor -%}
+            {%- if in_cart or product.available == false -%}{%- continue -%}{%- endif -%}
+            {%- assign shown = shown | plus: 1 -%}
+            {%- if shown > upsell_limit -%}{%- break -%}{%- endif -%}
+            {% render 'product-card', product: product, loading: 'lazy' %}
+          {%- endfor -%}
+        {%- endcapture -%}
+        {%- assign upsell_cards_stripped = upsell_cards | strip -%}
+        {%- if upsell_cards_stripped != blank -%}
+          <div class="cart-page__upsell">
+            <div class="cart-page__upsell-header">
+              <h2 class="cart-page__upsell-title">{{ section.settings.upsell_heading | default: 'You may also like' | escape }}</h2>
+            </div>
+            <div class="product-grid product-grid--cols-4">
+              {{ upsell_cards }}
+            </div>
+          </div>
+        {%- endif -%}
+      {%- endif -%}
+    {%- endif -%}
+  </div>
+</section>

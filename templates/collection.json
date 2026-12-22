@@ -1,0 +1,34 @@
+{
+  "sections": {
+    "main": {
+      "type": "main-collection",
+      "settings": {
+        "color_scheme": "light",
+        "show_banner": true,
+        "eyebrow": "",
+        "banner_style": "image",
+        "products_per_page": 24,
+        "columns_desktop": "4",
+        "enable_filtering": true,
+        "enable_sorting": true,
+        "show_product_count": true
+      }
+    },
+    "recently_viewed": {
+      "type": "recently-viewed",
+      "settings": {
+        "eyebrow": "Continue exploring",
+        "heading": "Recently <em>viewed</em>",
+        "max_products": 4,
+        "columns": "4",
+        "alignment": "left",
+        "heading_tag": "h2",
+        "color_scheme": "light"
+      }
+    }
+  },
+  "order": [
+    "main",
+    "recently_viewed"
+  ]
+}

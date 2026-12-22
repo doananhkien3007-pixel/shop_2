@@ -1,0 +1,79 @@
+{%- liquid
+  assign page_type = request.page_type
+  assign home_label = 'general.navigation.home' | t
+  assign show = true
+  if page_type == 'index'
+    assign show = false
+  endif
+-%}
+{%- if show -%}
+  <nav class="breadcrumbs{% if class %} {{ class }}{% endif %}" aria-label="{{ 'general.accessibility.breadcrumbs' | t }}">
+    <ol class="breadcrumbs__list" role="list">
+      <li class="breadcrumbs__item">
+        <a href="{{ routes.root_url }}">{{ home_label }}</a>
+      </li>
+
+      {%- case page_type -%}
+        {%- when 'collection' -%}
+          {%- if collection != blank -%}
+            <li class="breadcrumbs__item">
+              <a href="{{ routes.collections_url }}">{{ 'general.collections.title' | t }}</a>
+            </li>
+            <li class="breadcrumbs__item" aria-current="page">
+              <span>{{ collection.title | escape }}</span>
+            </li>
+          {%- endif -%}
+        {%- when 'product' -%}
+          {%- if collection != blank -%}
+            <li class="breadcrumbs__item">
+              <a href="{{ collection.url }}">{{ collection.title | escape }}</a>
+            </li>
+          {%- else -%}
+            <li class="breadcrumbs__item">
+              <a href="{{ routes.collections_url }}">{{ 'general.collections.title' | t }}</a>
+            </li>
+          {%- endif -%}
+          <li class="breadcrumbs__item" aria-current="page">
+            <span>{{ product.title | escape }}</span>
+          </li>
+        {%- when 'page' -%}
+          <li class="breadcrumbs__item" aria-current="page">
+            <span>{{ page.title | escape }}</span>
+          </li>
+        {%- when 'blog' -%}
+          <li class="breadcrumbs__item" aria-current="page">
+            <span>{{ blog.title | escape }}</span>
+          </li>
+        {%- when 'article' -%}
+          <li class="breadcrumbs__item">
+            <a href="{{ blog.url }}">{{ blog.title | escape }}</a>
+          </li>
+          <li class="breadcrumbs__item" aria-current="page">
+            <span>{{ article.title | escape }}</span>
+          </li>
+        {%- when 'search' -%}
+          <li class="breadcrumbs__item" aria-current="page">
+            <span>{{ 'general.search.title' | t }}</span>
+          </li>
+        {%- when 'cart' -%}
+          <li class="breadcrumbs__item" aria-current="page">
+            <span>{{ 'general.cart.title' | t }}</span>
+          </li>
+        {%- when 'list-collections' -%}
+          <li class="breadcrumbs__item" aria-current="page">
+            <span>{{ 'general.collections.title' | t }}</span>
+          </li>
+        {%- else -%}
+          {%- if page_type contains 'customers' -%}
+            <li class="breadcrumbs__item" aria-current="page">
+              <span>{{ 'general.account.title' | t }}</span>
+            </li>
+          {%- elsif page_title != blank -%}
+            <li class="breadcrumbs__item" aria-current="page">
+              <span>{{ page_title | escape }}</span>
+            </li>
+          {%- endif -%}
+      {%- endcase -%}
+    </ol>
+  </nav>
+{%- endif -%}

@@ -1,0 +1,64 @@
+{%- liquid
+  assign featured_collection = section.settings.collection | default: collections.all
+  assign columns = section.settings.columns | default: 4 | plus: 0
+  assign layout = section.settings.layout | default: 'grid'
+  assign scheme = section.settings.color_scheme | default: 'light'
+  assign products_to_show = section.settings.products_to_show | default: 8
+  assign heading_tag = section.settings.heading_tag | default: 'h2'
+  assign header_button_link = section.settings.button_link | default: featured_collection.url | default: routes.all_products_collection_url
+-%}
+<section class="section featured-collection featured-collection--{{ scheme }}">
+  <div class="container">
+    {% render 'section-header',
+      eyebrow: section.settings.eyebrow,
+      heading: section.settings.heading,
+      text: section.settings.text,
+      button_label: section.settings.button_label,
+      button_link: header_button_link,
+      alignment: section.settings.alignment,
+      heading_tag: heading_tag
+    %}
+
+    {%- if featured_collection != blank and featured_collection.all_products_count > 0 -%}
+      {%- capture product_cards -%}
+        {%- for product in featured_collection.products limit: products_to_show -%}
+          {%- liquid
+            assign card_loading = 'lazy'
+            if section.index == 1 and forloop.index <= columns
+              assign card_loading = 'eager'
+            endif
+          -%}
+          {% render 'product-card', product: product, loading: card_loading %}
+        {%- endfor -%}
+      {%- endcapture -%}
+
+      {%- if layout == 'carousel' -%}
+        <div class="carousel" data-carousel>
+          <div class="product-grid product-grid--cols-{{ columns }} product-grid--carousel" data-carousel-track>
+            {{ product_cards }}
+          </div>
+          <div class="carousel__controls">
+            <button type="button" class="carousel__btn" data-carousel-prev aria-label="{{ 'general.accessibility.previous' | t }}">
+              {% render 'icon', name: 'arrow-left', size: 20 %}
+            </button>
+            <button type="button" class="carousel__btn" data-carousel-next aria-label="{{ 'general.accessibility.next' | t }}">
+              {% render 'icon', name: 'arrow-right', size: 20 %}
+            </button>
+          </div>
+        </div>
+      {%- else -%}
+        <div class="product-grid product-grid--cols-{{ columns }}" data-reveal>
+          {{ product_cards }}
+        </div>
+      {%- endif -%}
+    {%- elsif request.design_mode -%}
+      <div class="product-grid product-grid--cols-{{ columns }}" data-reveal>
+        {%- for i in (1..4) -%}
+          {% render 'product-card-placeholder', index: forloop.index0 %}
+        {%- endfor -%}
+      </div>
+    {%- else -%}
+      <p class="empty-state">{{ 'general.collections.empty' | t }}</p>
+    {%- endif -%}
+  </div>
+</section>

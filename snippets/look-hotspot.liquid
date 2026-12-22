@@ -1,0 +1,89 @@
+{%- comment -%}
+  A shoppable hotspot for the Shop the Look section.
+  Accepts: product, x, y, index, note, show_numbers
+{%- endcomment -%}
+{%- liquid
+  assign hotspot_product = product
+  assign hotspot_x = x | default: 50
+  assign hotspot_y = y | default: 50
+  assign hotspot_index = index | default: 0
+  assign hotspot_align = ''
+  if hotspot_x > 58
+    assign hotspot_align = ' hotspot--right'
+  endif
+  if hotspot_y > 62
+    assign hotspot_align = hotspot_align | append: ' hotspot--bottom'
+  endif
+  capture hotspot_label
+    echo 'general.accessibility.view_product' | t: title: hotspot_product.title
+  endcapture
+-%}
+{%- if hotspot_product != blank -%}
+  <details class="hotspot{{ hotspot_align }}" style="--x: {{ hotspot_x }}%; --y: {{ hotspot_y }}%;" data-hotspot>
+    <summary
+      class="hotspot__dot"
+      aria-label="{{ hotspot_label | escape }}"
+    >
+      {%- if show_numbers -%}
+        <span class="hotspot__num">{{ hotspot_index | plus: 1 }}</span>
+      {%- else -%}
+        {% render 'icon', name: 'plus', size: 14 %}
+      {%- endif -%}
+    </summary>
+
+    <div class="hotspot__card">
+      <button type="button" class="hotspot__close" data-hotspot-close aria-label="{{ 'general.accessibility.close' | t }}">
+        {% render 'icon', name: 'close', size: 16 %}
+      </button>
+
+      <a href="{{ hotspot_product.url }}" class="hotspot__product">
+        <span class="hotspot__media">
+          {%- if hotspot_product.featured_image != blank -%}
+            <img
+              src="{{ hotspot_product.featured_image | image_url: width: 160 }}"
+              srcset="{{ hotspot_product.featured_image | image_url: width: 100 }} 100w, {{ hotspot_product.featured_image | image_url: width: 160 }} 160w, {{ hotspot_product.featured_image | image_url: width: 240 }} 240w"
+              sizes="72px"
+              width="{{ hotspot_product.featured_image.width }}"
+              height="{{ hotspot_product.featured_image.height }}"
+              alt=""
+              loading="lazy"
+              decoding="async"
+            >
+          {%- else -%}
+            {{ 'product-apparel-1' | placeholder_svg_tag: 'hotspot__placeholder' }}
+          {%- endif -%}
+        </span>
+        <span class="hotspot__info">
+          <span class="hotspot__title">{{ hotspot_product.title }}</span>
+          {% render 'price', product: hotspot_product %}
+          {%- if note != blank -%}
+            <span class="hotspot__note">{{ note | escape }}</span>
+          {%- endif -%}
+        </span>
+      </a>
+
+      <div class="hotspot__actions">
+        {%- if hotspot_product.available -%}
+          {%- if hotspot_product.has_only_default_variant -%}
+            <button
+              type="button"
+              class="btn btn--primary btn--small btn--full"
+              data-quick-add="{{ hotspot_product.first_available_variant.id }}"
+              data-quick-add-label="{{ 'general.products.add_to_bag' | t }}"
+            >
+              {{ 'general.products.quick_add' | t }}
+            </button>
+          {%- else -%}
+            <a href="{{ hotspot_product.url }}" class="btn btn--secondary btn--small btn--full">
+              {{ 'general.products.choose_options' | t }}
+            </a>
+          {%- endif -%}
+        {%- else -%}
+          <a href="{{ hotspot_product.url }}" class="btn btn--secondary btn--small btn--full">
+            {{ 'general.products.view_product' | t }}
+          </a>
+        {%- endif -%}
+      </div>
+    </div>
+  </details>
+{%- endif -%}

@@ -1,0 +1,102 @@
+{%- comment -%}
+  Renders one cart line item. Used by the cart drawer and the cart page.
+  Accepts:
+  - item: {Object} line_item
+{%- endcomment -%}
+<div class="cart-item" data-cart-line data-line-key="{{ item.key | escape }}">
+  <a href="{{ item.url }}" class="cart-item__media" tabindex="-1" aria-hidden="true">
+    {%- if item.image != blank -%}
+      <img
+        src="{{ item.image | image_url: width: 200 }}"
+        srcset="{{ item.image | image_url: width: 120 }} 120w, {{ item.image | image_url: width: 200 }} 200w, {{ item.image | image_url: width: 300 }} 300w"
+        sizes="80px"
+        width="{{ item.image.width }}"
+        height="{{ item.image.height }}"
+        alt="{{ item.image.alt | escape }}"
+        loading="lazy"
+        decoding="async"
+      >
+    {%- else -%}
+      {{ 'product-apparel-1' | placeholder_svg_tag: 'cart-item__placeholder' }}
+    {%- endif -%}
+  </a>
+
+  <div class="cart-item__info">
+    <div class="cart-item__top">
+      <a href="{{ item.url }}" class="cart-item__title">{{ item.product.title | escape }}</a>
+      <a
+        href="{{ item.url_to_remove }}"
+        class="cart-item__remove"
+        data-cart-remove
+        aria-label="{{ 'general.cart.remove' | t }}: {{ item.product.title | escape }}"
+      >
+        {% render 'icon', name: 'trash', size: 16 %}
+      </a>
+    </div>
+
+    {%- unless item.product.has_only_default_variant -%}
+      <p class="cart-item__variant">{{ item.variant.title | escape }}</p>
+    {%- endunless -%}
+
+    {%- if item.selling_plan_allocation -%}
+      <p class="cart-item__variant">{{ item.selling_plan_allocation.selling_plan.name | escape }}</p>
+    {%- endif -%}
+
+    {%- for property in item.properties -%}
+      {%- assign property_first_char = property.first | slice: 0 -%}
+      {%- if property.last != blank and property_first_char != '_' -%}
+        <p class="cart-item__property">
+          {{ property.first | escape }}: {{ property.last | escape }}
+        </p>
+      {%- endif -%}
+    {%- endfor -%}
+
+    {%- if item.line_level_discount_allocations.size > 0 -%}
+      <ul class="cart-item__discounts" role="list">
+        {%- for allocation in item.line_level_discount_allocations -%}
+          <li>
+            {{ allocation.discount_application.title | escape }} (−{{ allocation.amount | money }})
+          </li>
+        {%- endfor -%}
+      </ul>
+    {%- endif -%}
+
+    <div class="cart-item__bottom">
+      <div class="quantity quantity--small" data-quantity>
+        <button
+          type="button"
+          class="quantity__btn"
+          data-qty-minus
+          aria-label="{{ 'general.cart.decrease' | t }}: {{ item.product.title | escape }}"
+        >
+          {% render 'icon', name: 'minus', size: 14 %}
+        </button>
+        <input
+          type="number"
+          class="quantity__input"
+          name="updates[]"
+          value="{{ item.quantity }}"
+          min="0"
+          inputmode="numeric"
+          data-cart-qty-input
+          aria-label="{{ 'general.cart.quantity' | t }}: {{ item.product.title | escape }}"
+        >
+        <button
+          type="button"
+          class="quantity__btn"
+          data-qty-plus
+          aria-label="{{ 'general.cart.increase' | t }}: {{ item.product.title | escape }}"
+        >
+          {% render 'icon', name: 'plus', size: 14 %}
+        </button>
+      </div>
+
+      <div class="cart-item__price">
+        {%- if item.original_line_price != item.final_line_price -%}
+          <s>{{ item.original_line_price | money }}</s>
+        {%- endif -%}
+        <span>{{ item.final_line_price | money }}</span>
+      </div>
+    </div>
+  </div>
+</div>

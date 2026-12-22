@@ -1,0 +1,410 @@
+{%- liquid
+  assign menu = linklists[section.settings.menu]
+  assign secondary_menu = linklists[section.settings.secondary_menu]
+  assign transparent = false
+  if section.settings.transparent_on_home and template.name == 'index'
+    assign transparent = true
+  endif
+  assign has_inverse_logo = false
+  if settings.logo_inverse != blank
+    assign has_inverse_logo = true
+  endif
+  assign promo_blocks = section.blocks | where: 'type', 'mega_promo'
+-%}
+<style>
+  #shopify-section-{{ section.id }} {
+    z-index: 90;
+    {% if section.settings.sticky_header %}
+      position: sticky;
+      top: 0;
+    {% endif %}
+  }
+  #shopify-section-{{ section.id }} .site-header {
+    --header-bg: {{ section.settings.background_color }};
+    --header-text: {{ section.settings.text_color }};
+    --header-transparent-text: {{ section.settings.transparent_text_color }};
+    --logo-width: {{ settings.logo_width }}px;
+    --logo-width-mobile: {{ settings.logo_width_mobile }}px;
+    background: var(--header-bg);
+    color: var(--header-text);
+  }
+  #shopify-section-{{ section.id }}.is-transparent{% if transparent %},
+  #shopify-section-{{ section.id }}:not(.is-ready){% endif %} {
+    position: absolute;
+    top: var(--announcement-height, 0px);
+    left: 0;
+    right: 0;
+    width: 100%;
+  }
+  {% if section.settings.sticky_header %}
+    #shopify-section-{{ section.id }}.is-transparent.is-scrolled {
+      position: fixed;
+      top: 0;
+    }
+  {% endif %}
+  {% if transparent %}
+    #shopify-section-{{ section.id }}:not(.is-ready) .site-header {
+      background: transparent;
+      color: {{ section.settings.transparent_text_color }};
+    }
+    #shopify-section-{{ section.id }}:not(.is-ready) .site-header__logo-img--default {
+      filter: brightness(0) invert(1);
+    }
+    #shopify-section-{{ section.id }}:not(.is-ready) .site-header.has-inverse-logo .site-header__logo-img--default {
+      display: none;
+    }
+    #shopify-section-{{ section.id }}:not(.is-ready) .site-header__logo-img--inverse {
+      display: block;
+    }
+  {% endif %}
+  #shopify-section-{{ section.id }}.is-transparent .site-header {
+    background: transparent;
+    color: var(--header-transparent-text);
+    border-bottom-color: transparent;
+  }
+  #shopify-section-{{ section.id }}.is-transparent .site-header.has-inverse-logo .site-header__logo-img--default {
+    display: none;
+  }
+  #shopify-section-{{ section.id }}.is-transparent .site-header.has-inverse-logo .site-header__logo-img--inverse {
+    display: block;
+  }
+  #shopify-section-{{ section.id }}.is-transparent .site-header:not(.has-inverse-logo) .site-header__logo-img--default {
+    filter: brightness(0) invert(1);
+  }
+  #shopify-section-{{ section.id }}.is-transparent.is-scrolled .site-header {
+    background: var(--header-bg);
+    color: var(--header-text);
+    border-bottom-color: var(--color-border);
+  }
+  #shopify-section-{{ section.id }}.is-transparent.is-scrolled .site-header__logo-img--inverse {
+    display: none !important;
+  }
+  #shopify-section-{{ section.id }}.is-transparent.is-scrolled .site-header__logo-img--default {
+    display: block !important;
+    filter: none !important;
+  }
+</style>
+
+<header
+  class="site-header{% if transparent %} site-header--transparent{% endif %}{% if has_inverse_logo %} has-inverse-logo{% endif %}"
+  data-header
+  data-sticky="{{ section.settings.sticky_header }}"
+  data-transparent="{{ transparent }}"
+>
+  <div class="container site-header__inner">
+    <div class="site-header__left">
+      <button
+        type="button"
+        class="header-icon site-header__menu-toggle"
+        data-menu-open
+        aria-label="{{ 'general.accessibility.open_menu' | t }}"
+        aria-haspopup="dialog"
+      >
+        {% render 'icon', name: 'menu', size: 22 %}
+      </button>
+
+      <nav class="site-nav" aria-label="Primary">
+        <ul class="site-nav__list" role="list">
+          {%- if menu != blank and menu.links.size > 0 -%}
+            {%- for link in menu.links -%}
+              {%- assign has_children = false -%}
+              {%- if link.links.size > 0 -%}{%- assign has_children = true -%}{%- endif -%}
+              <li class="site-nav__item{% if has_children %} has-mega{% endif %}"{% if has_children %} data-mega-item{% endif %}>
+                <a
+                  href="{{ link.url }}"
+                  class="site-nav__link{% if link.current %} is-current{% endif %}"
+                  {% if has_children %}
+                    aria-expanded="false"
+                    aria-haspopup="true"
+                    data-mega-trigger
+                  {% endif %}
+                >
+                  {{ link.title }}
+                </a>
+
+                {%- if has_children -%}
+                  {%- assign link_key = link.title | handleize -%}
+                  {%- assign has_promo = false -%}
+                  {%- for block in promo_blocks -%}
+                    {%- assign promo_key = block.settings.menu_item | strip | handleize -%}
+                    {%- if promo_key == blank or promo_key == link_key -%}
+                      {%- assign has_promo = true -%}
+                    {%- endif -%}
+                  {%- endfor -%}
+                  <div class="mega-menu" data-mega-panel>
+                    <div class="container mega-menu__inner">
+                      <div class="mega-menu__links">
+                        {%- for child in link.links -%}
+                          <div class="mega-menu__column">
+                            <a href="{{ child.url }}" class="mega-menu__title{% if child.current %} is-current{% endif %}">
+                              {{ child.title }}
+                            </a>
+                            {%- if child.links.size > 0 -%}
+                              <ul class="mega-menu__sublist" role="list">
+                                {%- for grandchild in child.links -%}
+                                  <li>
+                                    <a href="{{ grandchild.url }}" class="mega-menu__sublink{% if grandchild.current %} is-current{% endif %}">
+                                      {{ grandchild.title }}
+                                    </a>
+                                  </li>
+                                {%- endfor -%}
+                              </ul>
+                            {%- endif -%}
+                          </div>
+                        {%- endfor -%}
+                      </div>
+
+                      {%- if has_promo -%}
+                        <div class="mega-menu__promos">
+                          {%- for block in promo_blocks -%}
+                            {%- assign promo_key = block.settings.menu_item | strip | handleize -%}
+                            {%- if promo_key == blank or promo_key == link_key -%}
+                              {%- capture promo_inner -%}
+                                <div class="mega-promo__media">
+                                  {%- if block.settings.image != blank -%}
+                                    <img
+                                      src="{{ block.settings.image | image_url: width: 520 }}"
+                                      srcset="{{ block.settings.image | image_url: width: 320 }} 320w, {{ block.settings.image | image_url: width: 520 }} 520w, {{ block.settings.image | image_url: width: 760 }} 760w"
+                                      sizes="260px"
+                                      width="{{ block.settings.image.width }}"
+                                      height="{{ block.settings.image.height }}"
+                                      alt="{{ block.settings.image.alt | escape }}"
+                                      loading="lazy"
+                                      decoding="async"
+                                    >
+                                  {%- endif -%}
+                                </div>
+                                <div class="mega-promo__body">
+                                  {%- if block.settings.eyebrow != blank -%}
+                                    <p class="eyebrow">{{ block.settings.eyebrow | escape }}</p>
+                                  {%- endif -%}
+                                  {%- if block.settings.title != blank -%}
+                                    <p class="mega-promo__title">{{ block.settings.title | escape }}</p>
+                                  {%- endif -%}
+                                  {%- if block.settings.text != blank -%}
+                                    <p class="mega-promo__text">{{ block.settings.text | escape }}</p>
+                                  {%- endif -%}
+                                  {%- if block.settings.link_label != blank -%}
+                                    <span class="link-arrow">{{ block.settings.link_label | escape }}</span>
+                                  {%- endif -%}
+                                </div>
+                              {%- endcapture -%}
+                              {%- if block.settings.link != blank -%}
+                                <a href="{{ block.settings.link }}" class="mega-promo" {{ block.shopify_attributes }}>
+                                  {{ promo_inner }}
+                                </a>
+                              {%- else -%}
+                                <div class="mega-promo" {{ block.shopify_attributes }}>
+                                  {{ promo_inner }}
+                                </div>
+                              {%- endif -%}
+                            {%- endif -%}
+                          {%- endfor -%}
+                        </div>
+                      {%- endif -%}
+                    </div>
+                  </div>
+                {%- endif -%}
+              </li>
+            {%- endfor -%}
+          {%- else -%}
+            <li class="site-nav__item">
+              <a href="{{ routes.all_products_collection_url }}" class="site-nav__link">{{ 'general.navigation.shop' | t }}</a>
+            </li>
+            <li class="site-nav__item">
+              <a href="{{ routes.collections_url }}" class="site-nav__link">{{ 'general.navigation.collections' | t }}</a>
+            </li>
+            {%- if pages['lookbook'] != blank -%}
+              <li class="site-nav__item">
+                <a href="{{ pages['lookbook'].url }}" class="site-nav__link">{{ 'general.navigation.lookbook' | t }}</a>
+              </li>
+            {%- endif -%}
+            {%- if pages['about-us'] != blank or pages['about'] != blank -%}
+              <li class="site-nav__item">
+                <a href="{% if pages['about-us'] != blank %}{{ pages['about-us'].url }}{% else %}{{ pages['about'].url }}{% endif %}" class="site-nav__link">{{ 'general.navigation.about' | t }}</a>
+              </li>
+            {%- endif -%}
+            {%- if pages['contact'] != blank -%}
+              <li class="site-nav__item">
+                <a href="{{ pages['contact'].url }}" class="site-nav__link">{{ 'general.navigation.contact' | t }}</a>
+              </li>
+            {%- endif -%}
+          {%- endif -%}
+        </ul>
+      </nav>
+    </div>
+
+    <div class="site-header__logo">
+      <a href="{{ routes.root_url }}" class="site-header__logo-link" aria-label="{{ shop.name | escape }} — {{ 'general.navigation.home' | t }}">
+        {%- if settings.logo != blank -%}
+          <img
+            class="site-header__logo-img site-header__logo-img--default"
+            src="{{ settings.logo | image_url: width: 400 }}"
+            srcset="{{ settings.logo | image_url: width: 200 }} 200w, {{ settings.logo | image_url: width: 300 }} 300w, {{ settings.logo | image_url: width: 400 }} 400w, {{ settings.logo | image_url: width: 600 }} 600w"
+            sizes="(min-width: 990px) {{ settings.logo_width }}px, {{ settings.logo_width_mobile }}px"
+            width="{{ settings.logo.width }}"
+            height="{{ settings.logo.height }}"
+            alt="{{ shop.name | escape }}"
+          >
+          {%- if settings.logo_inverse != blank -%}
+            <img
+              class="site-header__logo-img site-header__logo-img--inverse"
+              src="{{ settings.logo_inverse | image_url: width: 400 }}"
+              srcset="{{ settings.logo_inverse | image_url: width: 200 }} 200w, {{ settings.logo_inverse | image_url: width: 400 }} 400w, {{ settings.logo_inverse | image_url: width: 600 }} 600w"
+              sizes="(min-width: 990px) {{ settings.logo_width }}px, {{ settings.logo_width_mobile }}px"
+              width="{{ settings.logo_inverse.width }}"
+              height="{{ settings.logo_inverse.height }}"
+              alt=""
+            >
+          {%- endif -%}
+        {%- else -%}
+          <span class="site-header__logo-text">{{ shop.name }}</span>
+        {%- endif -%}
+      </a>
+    </div>
+
+    <div class="site-header__actions">
+      {%- if section.settings.show_localization -%}
+        <div class="site-header__localization">
+          {% render 'localization-form',
+            form_id: 'HeaderLocalization',
+            show_language: section.settings.show_language,
+            show_country: section.settings.show_country
+          %}
+        </div>
+      {%- endif -%}
+
+      {%- if section.settings.show_search -%}
+        <button
+          type="button"
+          class="header-icon"
+          data-search-open
+          aria-label="{{ 'general.accessibility.search' | t }}"
+          aria-haspopup="dialog"
+        >
+          {% render 'icon', name: 'search', size: 21 %}
+        </button>
+      {%- endif -%}
+
+      {%- if section.settings.show_account and shop.customer_accounts_enabled -%}
+        <a
+          href="{% if customer %}{{ routes.account_url }}{% else %}{{ routes.account_login_url }}{% endif %}"
+          class="header-icon site-header__account"
+          aria-label="{{ 'general.account.title' | t }}"
+        >
+          {% render 'icon', name: 'user', size: 21 %}
+        </a>
+      {%- endif -%}
+
+      <a href="{{ routes.cart_url }}" class="header-icon header-icon--cart"
+        {% if settings.cart_type == 'drawer' %}data-cart-drawer-open aria-haspopup="dialog"{% endif %}
+        aria-label="{{ 'general.accessibility.cart' | t }}">
+        {% render 'icon', name: 'bag', size: 21 %}
+        <span class="cart-count" data-cart-count {% if cart.item_count == 0 %}hidden{% endif %}>{{ cart.item_count }}</span>
+      </a>
+    </div>
+  </div>
+</header>
+
+<dialog class="menu-drawer" id="MenuDrawer-{{ section.id }}" data-menu-drawer aria-label="{{ 'general.accessibility.menu' | t }}">
+  <div class="menu-drawer__inner">
+    <div class="menu-drawer__header">
+      <a href="{{ routes.root_url }}" class="menu-drawer__brand">{{ shop.name }}</a>
+      <button type="button" class="header-icon" data-menu-close aria-label="{{ 'general.accessibility.close_menu' | t }}">
+        {% render 'icon', name: 'close', size: 22 %}
+      </button>
+    </div>
+
+    <div class="menu-drawer__scroll">
+      {%- if section.settings.show_search -%}
+        <form action="{{ routes.search_url }}" method="get" class="menu-drawer__search" role="search">
+          <label class="visually-hidden" for="MenuSearch-{{ section.id }}">{{ 'general.search.title' | t }}</label>
+          <input
+            id="MenuSearch-{{ section.id }}"
+            type="search"
+            name="q"
+            placeholder="{{ 'general.search.placeholder' | t }}"
+            autocomplete="off"
+          >
+          <button type="submit" aria-label="{{ 'general.search.submit' | t }}">
+            {% render 'icon', name: 'search', size: 18 %}
+          </button>
+        </form>
+      {%- endif -%}
+
+      <nav aria-label="Mobile">
+        <ul class="menu-drawer__list" role="list">
+          {%- if menu != blank and menu.links.size > 0 -%}
+            {%- for link in menu.links -%}
+              <li>
+                {%- if link.links.size > 0 -%}
+                  <details class="menu-drawer__group">
+                    <summary class="menu-drawer__link">
+                      <span>{{ link.title }}</span>
+                      {% render 'icon', name: 'plus', size: 18 %}
+                    </summary>
+                    <div class="menu-drawer__sub">
+                      <a href="{{ link.url }}" class="menu-drawer__sublink menu-drawer__sublink--all">
+                        {{ 'general.navigation.view_all' | t }} {{ link.title | downcase }}
+                      </a>
+                      {%- for child in link.links -%}
+                        {%- if child.links.size > 0 -%}
+                          <p class="menu-drawer__subheading">{{ child.title }}</p>
+                          <ul role="list">
+                            {%- for grandchild in child.links -%}
+                              <li>
+                                <a href="{{ grandchild.url }}" class="menu-drawer__sublink">{{ grandchild.title }}</a>
+                              </li>
+                            {%- endfor -%}
+                          </ul>
+                        {%- else -%}
+                          <a href="{{ child.url }}" class="menu-drawer__sublink">{{ child.title }}</a>
+                        {%- endif -%}
+                      {%- endfor -%}
+                    </div>
+                  </details>
+                {%- else -%}
+                  <a href="{{ link.url }}" class="menu-drawer__link">{{ link.title }}</a>
+                {%- endif -%}
+              </li>
+            {%- endfor -%}
+          {%- else -%}
+            <li><a href="{{ routes.all_products_collection_url }}" class="menu-drawer__link">{{ 'general.navigation.shop' | t }}</a></li>
+            <li><a href="{{ routes.collections_url }}" class="menu-drawer__link">{{ 'general.navigation.collections' | t }}</a></li>
+            {%- if pages['lookbook'] != blank -%}
+              <li><a href="{{ pages['lookbook'].url }}" class="menu-drawer__link">{{ 'general.navigation.lookbook' | t }}</a></li>
+            {%- endif -%}
+          {%- endif -%}
+        </ul>
+      </nav>
+
+      {%- if secondary_menu != blank and secondary_menu.links.size > 0 -%}
+        <ul class="menu-drawer__secondary" role="list">
+          {%- for link in secondary_menu.links -%}
+            <li><a href="{{ link.url }}">{{ link.title }}</a></li>
+          {%- endfor -%}
+        </ul>
+      {%- endif -%}
+
+      <div class="menu-drawer__footer">
+        {%- if shop.customer_accounts_enabled and section.settings.show_account -%}
+          <a href="{% if customer %}{{ routes.account_url }}{% else %}{{ routes.account_login_url }}{% endif %}" class="menu-drawer__account">
+            {% render 'icon', name: 'user', size: 18 %}
+            <span>{% if customer %}{{ 'general.account.title' | t }}{% else %}{{ 'general.account.login' | t }}{% endif %}</span>
+          </a>
+        {%- endif -%}
+
+        {%- if section.settings.show_localization -%}
+          {% render 'localization-form',
+            form_id: 'DrawerLocalization',
+            show_language: section.settings.show_language,
+            show_country: section.settings.show_country,
+            class: 'localization-form--stacked'
+          %}
+        {%- endif -%}
+
+        {% render 'social-icons', class: 'social-links--drawer' %}
+      </div>
+    </div>
+  </div>
+</dialog>

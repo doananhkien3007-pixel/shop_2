@@ -1,0 +1,42 @@
+{%- if settings.free_shipping_enabled and settings.free_shipping_threshold > 0 and cart.currency.iso_code == shop.currency -%}
+  {%- liquid
+    assign threshold = settings.free_shipping_threshold | times: 100
+    assign cart_total = cart.total_price
+    assign remaining = threshold | minus: cart_total
+    assign unlocked = false
+    if remaining <= 0
+      assign unlocked = true
+      assign remaining = 0
+    endif
+    assign progress = 0
+    if threshold > 0
+      assign progress = cart_total | times: 100 | divided_by: threshold
+      if progress > 100
+        assign progress = 100
+      endif
+    endif
+    capture remaining_formatted
+      echo remaining | money
+    endcapture
+  -%}
+  <div class="shipping-bar{% if unlocked %} shipping-bar--unlocked{% endif %}" data-free-shipping>
+    <p class="shipping-bar__text">
+      {%- if unlocked -%}
+        {% render 'icon', name: 'check', size: 15 %}
+        <span>{{ 'general.cart.free_shipping_unlocked' | t }}</span>
+      {%- else -%}
+        <span>{{ 'general.cart.free_shipping_remaining' | t: amount: remaining_formatted }}</span>
+      {%- endif -%}
+    </p>
+    <div
+      class="shipping-bar__track"
+      role="progressbar"
+      aria-label="{{ 'general.cart.free_shipping_progress' | t }}"
+      aria-valuemin="0"
+      aria-valuemax="100"
+      aria-valuenow="{{ progress | round }}"
+    >
+      <span class="shipping-bar__fill" style="width: {{ progress }}%;"></span>
+    </div>
+  </div>
+{%- endif -%}

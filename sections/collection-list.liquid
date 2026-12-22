@@ -1,0 +1,101 @@
+{%- liquid
+  assign columns = section.settings.columns | default: 3 | plus: 0
+  assign image_ratio = section.settings.image_ratio | default: 'portrait'
+  assign scheme = section.settings.color_scheme | default: 'light'
+  assign heading_tag = section.settings.heading_tag | default: 'h2'
+  assign fallback_frames = 'video-frame-03-meadow-walk-portrait.jpg,video-frame-04-lace-bow-detail-portrait.jpg,video-frame-02-over-shoulder-portrait.jpg,video-frame-06-lakeside-wings-portrait.jpg' | split: ','
+  if section.settings.compact_links
+    assign fallback_frames = 'video-frame-02-over-shoulder-portrait.jpg,video-frame-08-daisy-closeup-portrait.jpg,video-frame-01-wings-sky-portrait.jpg' | split: ','
+  endif
+-%}
+<section class="section collection-list collection-list--{{ scheme }}{% if section.settings.compact_links %} collection-list--links{% endif %}">
+  <div class="container">
+    {% render 'section-header',
+      eyebrow: section.settings.eyebrow,
+      heading: section.settings.heading,
+      text: section.settings.text,
+      button_label: section.settings.button_label,
+      button_link: section.settings.button_link,
+      alignment: section.settings.alignment,
+      heading_tag: heading_tag
+    %}
+
+    <div class="collection-list__grid collection-list__grid--cols-{{ columns }}">
+      {%- for block in section.blocks -%}
+        {%- liquid
+          assign col = block.settings.collection
+          assign col_image = block.settings.image | default: col.featured_image | default: col.image
+          assign col_title = block.settings.title_override | default: col.title
+          if col_title == blank
+            assign col_title = 'general.navigation.collections' | t
+          endif
+          assign col_url = col.url | default: routes.collections_url
+          if col == blank and block.settings.fallback_sort != blank
+            assign col_url = routes.all_products_collection_url
+            if block.settings.fallback_sort != 'default'
+              assign col_url = col_url | append: '?sort_by=' | append: block.settings.fallback_sort
+            endif
+          endif
+          assign col_subtitle = block.settings.subtitle
+          assign col_link_label = block.settings.link_label | default: 'Discover'
+          assign loading = 'lazy'
+          if section.index == 1 and forloop.index <= columns
+            assign loading = 'eager'
+          endif
+          assign frame_index = forloop.index0 | modulo: fallback_frames.size
+          assign fallback_frame = fallback_frames[frame_index]
+        -%}
+        <article
+          class="collection-card"
+          {% unless section.settings.compact_links %}data-reveal{% endunless %}
+          style="--reveal-delay: {{ forloop.index0 | times: 70 }}ms;"
+          {{ block.shopify_attributes }}
+        >
+          <a href="{{ col_url }}" class="collection-card__link">
+            <div class="collection-card__media collection-card__media--{{ image_ratio }}">
+              {%- if col_image != blank -%}
+                <img
+                  src="{{ col_image | image_url: width: 800 }}"
+                  srcset="{{ col_image | image_url: width: 400 }} 400w, {{ col_image | image_url: width: 600 }} 600w, {{ col_image | image_url: width: 800 }} 800w, {{ col_image | image_url: width: 1100 }} 1100w"
+                  sizes="{% if section.settings.compact_links %}76px{% else %}(min-width: 990px) {% if columns == 2 %}50vw{% elsif columns == 4 %}25vw{% else %}33vw{% endif %}, 100vw{% endif %}"
+                  width="{{ col_image.width }}"
+                  height="{{ col_image.height }}"
+                  alt="{{ col_image.alt | default: col_title | escape }}"
+                  class="collection-card__img"
+                  loading="{{ loading }}"
+                  decoding="async"
+                >
+              {%- elsif request.page_type == 'index' -%}
+                <img
+                  src="{{ fallback_frame | asset_url }}"
+                  width="720"
+                  height="900"
+                  alt="{{ col_title | escape }}"
+                  class="collection-card__img"
+                  loading="{{ loading }}"
+                  decoding="async"
+                >
+              {%- else -%}
+                {{ 'hero-apparel-3' | placeholder_svg_tag: 'collection-card__placeholder' }}
+              {%- endif -%}
+              <span class="collection-card__veil" aria-hidden="true"></span>
+              <div class="collection-card__content">
+                <h3 class="collection-card__title">{{ col_title | escape }}</h3>
+                {%- if col_subtitle != blank -%}
+                  <p class="collection-card__subtitle">{{ col_subtitle | escape }}</p>
+                {%- endif -%}
+                {%- if section.settings.show_count and col != blank -%}
+                  <p class="collection-card__count">{{ 'general.collections.results' | t: count: col.all_products_count }}</p>
+                {%- endif -%}
+                <span class="collection-card__cta">
+                  <span>{{ col_link_label | escape }}</span>
+                  {% render 'icon', name: 'arrow-right', size: 18 %}
+                </span>
+              </div>
+            </div>
+          </a>
+        </article>
+      {%- endfor -%}
+    </div>
+  </div>
+</section>

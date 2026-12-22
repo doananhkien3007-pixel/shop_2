@@ -1,0 +1,7 @@
+{%- for option in product.options_with_values -%}
+  {%- assign option_name = option.name | downcase -%}
+  {%- if option_name contains 'size' or option_name == 'taille' or option_name == 'kích thước' or option_name == 'talla' or option_name == 'größe' or option_name == 'taglia' -%}
+    {{- option.position -}}
+    {%- break -%}
+  {%- endif -%}
+{%- endfor -%}

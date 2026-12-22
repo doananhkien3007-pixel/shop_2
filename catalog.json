@@ -1,0 +1,122 @@
+[
+  {
+    "handle": "livia",
+    "title": "Livia Halter Dress",
+    "price": 16800,
+    "color": "Cherry",
+    "type": "Dresses",
+    "desc": "A softly flared midi dress with a gathered halter neckline, a fitted waist and a fine ivory dot. Tie the neck at the back.",
+    "id": 1,
+    "rgb": "108, 22, 32",
+    "photos": [
+      "assets/video-frame-03-meadow-walk-portrait.jpg",
+      "assets/video-frame-04-lace-bow-detail-portrait.jpg",
+      "assets/video-frame-06-lakeside-wings-portrait.jpg",
+      "assets/video-frame-01-wings-sky-portrait.jpg"
+    ],
+    "sizes": [
+      "XS",
+      "S",
+      "M",
+      "L",
+      "XL"
+    ],
+    "unavailable": [
+      "XL"
+    ],
+    "notes": {
+      "size_fit": "Fitted through the waist with a softly flared skirt.",
+      "length": "Midi"
+    }
+  },
+  {
+    "handle": "alba",
+    "title": "Alba Eyelet Blouse",
+    "price": 8900,
+    "color": "Ivory",
+    "type": "Tops",
+    "desc": "Cotton eyelet with scalloped edges, short sleeves and covered buttons.",
+    "id": 2,
+    "rgb": "235, 228, 210",
+    "photos": [
+      "assets/video-frame-04-lace-bow-detail-portrait.jpg",
+      "assets/video-frame-02-over-shoulder-portrait.jpg",
+      "assets/video-frame-06-lakeside-wings-portrait.jpg",
+      "assets/video-frame-01-wings-sky-portrait.jpg"
+    ],
+    "sizes": [
+      "XS",
+      "S",
+      "M",
+      "L",
+      "XL"
+    ],
+    "unavailable": [
+      "XL"
+    ],
+    "notes": {
+      "size_fit": "Short sleeves with scalloped edges.",
+      "materials": "Cotton eyelet"
+    }
+  },
+  {
+    "handle": "sole",
+    "title": "Sole Satin Dress",
+    "price": 14900,
+    "color": "Butter",
+    "type": "Dresses",
+    "desc": "Bias-cut satin with fine straps, a low draped back and a fluid midi skirt.",
+    "id": 3,
+    "rgb": "248, 229, 166",
+    "photos": [
+      "assets/video-frame-02-over-shoulder-portrait.jpg",
+      "assets/video-frame-07-golden-hour-portrait.jpg",
+      "assets/video-frame-06-lakeside-wings-portrait.jpg",
+      "assets/video-frame-01-wings-sky-portrait.jpg"
+    ],
+    "sizes": [
+      "XS",
+      "S",
+      "M",
+      "L",
+      "XL"
+    ],
+    "unavailable": [
+      "XL"
+    ],
+    "notes": {
+      "size_fit": "Bias cut with a draped back.",
+      "length": "Midi"
+    }
+  },
+  {
+    "handle": "mara",
+    "title": "Mara Linen Trousers",
+    "price": 11900,
+    "color": "Chocolate",
+    "type": "Trousers",
+    "desc": "A wide-leg linen trouser with a high waist, front pleats and side pockets.",
+    "id": 4,
+    "rgb": "82, 53, 36",
+    "photos": [
+      "assets/video-frame-07-golden-hour-portrait.jpg",
+      "assets/video-frame-03-meadow-walk-portrait.jpg",
+      "assets/video-frame-06-lakeside-wings-portrait.jpg",
+      "assets/video-frame-01-wings-sky-portrait.jpg"
+    ],
+    "sizes": [
+      "XS",
+      "S",
+      "M",
+      "L",
+      "XL"
+    ],
+    "unavailable": [
+      "XL"
+    ],
+    "notes": {
+      "size_fit": "High waist with a wide leg.",
+      "materials": "Linen"
+    }
+  }
+]

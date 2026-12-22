@@ -1,0 +1,89 @@
+{%- comment -%}
+  Renders variant option pickers (color swatches + text pills) and stock status.
+  Accepts: product, current_variant, swatch_trigger, show_selected, attributes, size_position, guide_button
+{%- endcomment -%}
+{%- liquid
+  assign vp_product = product
+  assign vp_variant = current_variant | default: product.selected_or_first_available_variant
+  assign vp_swatch_triggers = swatch_trigger | default: 'color, colour, couleur, farbe, colore, màu' | downcase | split: ','
+  assign vp_show_selected = show_selected
+  if vp_show_selected == nil
+    assign vp_show_selected = true
+  endif
+
+  assign vp_stock_class = 'in-stock'
+  assign vp_stock_key = 'general.products.in_stock'
+  if vp_variant.available == false
+    assign vp_stock_class = 'sold-out'
+    assign vp_stock_key = 'general.products.sold_out'
+  elsif vp_variant.inventory_management == 'shopify' and vp_variant.inventory_quantity > 0 and vp_variant.inventory_quantity <= 5 and vp_variant.inventory_policy == 'deny'
+    assign vp_stock_class = 'low-stock'
+    assign vp_stock_key = 'general.products.low_stock'
+  endif
+-%}
+<div class="product-info__block variant-picker" data-variant-picker {{ attributes }}>
+  {%- unless vp_product.has_only_default_variant -%}
+    {%- for option in vp_product.options_with_values -%}
+      {%- liquid
+        assign option_index = forloop.index0
+        assign option_name_down = option.name | downcase
+        assign is_color_option = false
+        for trigger in vp_swatch_triggers
+          assign clean_trigger = trigger | strip
+          if clean_trigger != blank and option_name_down contains clean_trigger
+            assign is_color_option = true
+            break
+          endif
+        endfor
+      -%}
+      <fieldset class="variant-option{% if is_color_option %} variant-option--swatch{% endif %}" data-option-index="{{ option_index }}">
+        <legend class="variant-option__header">
+          <span class="variant-option__label">{{ option.name }}</span>
+          {%- if vp_show_selected -%}
+            <span class="variant-option__selected" data-selected-value="{{ option_index }}">{{ option.selected_value }}</span>
+          {%- endif -%}
+          {%- if size_position == option.position and guide_button != blank -%}
+            {{ guide_button }}
+          {%- endif -%}
+        </legend>
+        <div class="variant-option__values{% if is_color_option %} variant-option__values--swatches{% endif %}" role="radiogroup" aria-label="{{ option.name | escape }}">
+          {%- for value in option.values -%}
+            {%- assign value_selected = value.selected -%}
+            {%- if is_color_option -%}
+              {%- capture swatch_style -%}{% render 'swatch-style', value: value %}{%- endcapture -%}
+              <button
+                type="button"
+                class="swatch{% if value_selected %} is-selected{% endif %}"
+                role="radio"
+                aria-checked="{% if value_selected %}true{% else %}false{% endif %}"
+                aria-label="{{ value.name | escape }}"
+                title="{{ value.name | escape }}"
+                data-option-value="{{ value.name | escape }}"
+                data-option-position="{{ option.position }}"
+                style="{{ swatch_style }}"
+              >
+                <span class="swatch__check" aria-hidden="true">{% render 'icon', name: 'check', size: 13 %}</span>
+              </button>
+            {%- else -%}
+              <button
+                type="button"
+                class="option-pill{% if value_selected %} is-selected{% endif %}"
+                role="radio"
+                aria-checked="{% if value_selected %}true{% else %}false{% endif %}"
+                data-option-value="{{ value.name | escape }}"
+                data-option-position="{{ option.position }}"
+              >
+                {{ value.name }}
+              </button>
+            {%- endif -%}
+          {%- endfor -%}
+        </div>
+      </fieldset>
+    {%- endfor -%}
+  {%- endunless -%}
+
+  <p class="variant-status variant-status--{{ vp_stock_class }}" data-variant-status aria-live="polite">
+    <span class="variant-status__dot" aria-hidden="true"></span>
+    <span data-variant-status-text>{{ vp_stock_key | t }}</span>
+  </p>
+</div>

@@ -1,0 +1,48 @@
+{
+  "type": "header",
+  "name": "Header",
+  "sections": {
+    "announcement": {
+      "type": "announcement-bar",
+      "settings": {
+        "show_announcement": false,
+        "color_scheme": "accent",
+        "rotate_speed": 5
+      },
+      "blocks": {
+        "message_1": {
+          "type": "message",
+          "settings": {
+            "text": "Explore the countryside collection"
+          }
+        }
+      },
+      "block_order": [
+        "message_1"
+      ]
+    },
+    "header": {
+      "type": "header",
+      "settings": {
+        "menu": "main-menu",
+        "sticky_header": true,
+        "transparent_on_home": true,
+        "show_search": true,
+        "show_account": true,
+        "show_localization": true,
+        "show_language": true,
+        "show_country": true,
+        "background_color": "#F8F5EE",
+        "text_color": "#354B34",
+        "transparent_text_color": "#F8F5EE",
+        "secondary_menu": ""
+      },
+      "blocks": {},
+      "block_order": []
+    }
+  },
+  "order": [
+    "announcement",
+    "header"
+  ]
+}

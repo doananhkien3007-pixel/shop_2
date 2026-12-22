@@ -1,0 +1,222 @@
+{%- liquid
+  assign current_variant = product.selected_or_first_available_variant
+  assign add_label = section.settings.button_label | default: 'Add to bag'
+  assign media_count = product.media.size
+  assign quick_view_media_count = media_count | at_most: 8
+  assign quick_view_media_padded = quick_view_media_count | prepend: '0' | slice: -2, 2
+-%}
+<div
+  class="quick-view"
+  data-product-root
+  data-product-handle="{{ product.handle }}"
+  data-product-id="{{ product.id }}"
+  data-add-label="{{ add_label | escape }}"
+>
+  <div class="quick-view__grid">
+    <div class="quick-view__media">
+      <div
+        class="product-gallery product-gallery--thumbs-below product-gallery--fit-cover product-gallery--ratio-portrait quick-view__gallery{% if quick_view_media_count > 1 %} product-gallery--multiple{% endif %}"
+        data-product-gallery
+        style="--gallery-progress: {% if quick_view_media_count > 0 %}{{ 1.0 | divided_by: quick_view_media_count }}{% else %}1{% endif %};"
+      >
+        {%- if media_count > 0 -%}
+          <div class="product-gallery__stage-wrap">
+            <div class="product-gallery__stage" data-gallery-stage>
+              {%- for media in product.media limit: 8 -%}
+                <div
+                  class="product-gallery__slide{% if forloop.first %} is-active{% endif %}"
+                  data-media-id="{{ media.id }}"
+                  data-media-type="{{ media.media_type }}"
+                >
+                  {%- case media.media_type -%}
+                    {%- when 'image' -%}
+                      <button
+                        type="button"
+                        class="product-gallery__zoom"
+                        data-zoom
+                        data-zoom-src="{{ media | image_url: width: 2400 }}"
+                        data-zoom-alt="{{ media.alt | escape }}"
+                        aria-label="{{ 'general.accessibility.zoom_image' | t }}: {{ media.alt | default: product.title | escape }}"
+                      >
+                        <img
+                          src="{{ media | image_url: width: 800 }}"
+                          srcset="{{ media | image_url: width: 400 }} 400w, {{ media | image_url: width: 600 }} 600w, {{ media | image_url: width: 800 }} 800w, {{ media | image_url: width: 1100 }} 1100w"
+                          sizes="(min-width: 990px) 42vw, 100vw"
+                          width="{{ media.width }}"
+                          height="{{ media.height }}"
+                          alt="{{ media.alt | escape }}"
+                          class="product-gallery__img"
+                          style="object-position: {{ media.preview_image.presentation.focal_point | default: 'center' }};"
+                          loading="{% if forloop.first %}eager{% else %}lazy{% endif %}"
+                          decoding="async"
+                        >
+                      </button>
+                    {%- when 'video' -%}
+                      {{
+                        media
+                        | video_tag:
+                          controls: true,
+                          playsinline: true,
+                          preload: 'metadata',
+                          image_size: '800x',
+                          class: 'product-gallery__video'
+                      }}
+                    {%- when 'external_video' -%}
+                      <div class="product-gallery__external">
+                        {{ media | external_video_tag: class: 'product-gallery__video' }}
+                      </div>
+                    {%- when 'model' -%}
+                      <div class="product-gallery__model">
+                        {{ media | model_viewer_tag: image_size: '800x', reveal: 'interaction', toggleable: true }}
+                      </div>
+                  {%- endcase -%}
+                </div>
+              {%- endfor -%}
+            </div>
+
+            {%- if media_count > 1 -%}
+              <div class="product-gallery__nav">
+                <button type="button" class="product-gallery__nav-btn" data-gallery-prev aria-label="{{ 'general.accessibility.previous' | t }}">
+                  {% render 'icon', name: 'chevron-left', size: 18 %}
+                </button>
+                <span class="product-gallery__counter" data-gallery-counter aria-live="polite">01 / {{ quick_view_media_padded }}</span>
+                <button type="button" class="product-gallery__nav-btn" data-gallery-next aria-label="{{ 'general.accessibility.next' | t }}">
+                  {% render 'icon', name: 'chevron-right', size: 18 %}
+                </button>
+              </div>
+            {%- endif -%}
+          </div>
+
+          {%- if media_count > 1 -%}
+            <div class="product-gallery__thumbs" data-gallery-thumbs>
+              {%- for media in product.media limit: 8 -%}
+                <button
+                  type="button"
+                  class="product-gallery__thumb{% if forloop.first %} is-active{% endif %}"
+                  data-media-target="{{ media.id }}"
+                  aria-label="{{ 'general.pagination.page' | t: page: forloop.index }}"
+                  aria-pressed="{% if forloop.first %}true{% else %}false{% endif %}"
+                >
+                  {%- if media.preview_image != blank -%}
+                    <img
+                      src="{{ media.preview_image | image_url: width: 160 }}"
+                      width="{{ media.preview_image.width }}"
+                      height="{{ media.preview_image.height }}"
+                      style="object-position: {{ media.preview_image.presentation.focal_point | default: 'center' }};"
+                      alt=""
+                      loading="lazy"
+                      decoding="async"
+                    >
+                  {%- endif -%}
+                </button>
+              {%- endfor -%}
+            </div>
+          {%- endif -%}
+        {%- else -%}
+          <div class="product-gallery__placeholder">
+            {{ 'product-apparel-1' | placeholder_svg_tag: 'product-gallery__placeholder-svg' }}
+          </div>
+        {%- endif -%}
+      </div>
+    </div>
+
+    <div class="quick-view__info">
+      {%- if product.vendor != blank -%}
+        <p class="product-info__vendor">{{ product.vendor | escape }}</p>
+      {%- endif -%}
+      <h2 class="quick-view__title">
+        <a href="{{ product.url }}">{{ product.title | escape }}</a>
+      </h2>
+
+      {% render 'product-rating', product: product %}
+      <div class="product-info__price" data-price-target>
+        {% render 'price', variant: current_variant, show_save: true %}
+      </div>
+
+      {%- capture size_position -%}{% render 'size-position', product: product %}{%- endcapture -%}
+      {%- if size_position != blank -%}
+        {%- assign size_position = size_position | plus: 0 -%}
+        {%- assign guide_id = 'QuickGuide-' | append: product.id -%}
+        {%- capture guide_button -%}{% render 'size-guide-trigger', guide_id: guide_id %}{%- endcapture -%}
+      {%- endif -%}
+      {% render 'variant-picker',
+        guide_button: guide_button,
+        size_position: size_position,
+        product: product,
+        current_variant: current_variant,
+        swatch_trigger: 'color, colour, couleur, farbe, colore, màu',
+        show_selected: true
+      %}
+
+      {%- if guide_button != blank -%}
+        {% render 'size-guide', guide_id: guide_id, item: product %}
+      {%- endif -%}
+      <div class="product-buy">
+        <form class="product-form" data-product-form>
+          <input type="hidden" name="id" value="{{ current_variant.id }}" data-variant-id>
+          <div class="product-form__row product-form__row--quick">
+            <div class="quantity" data-quantity>
+              <button type="button" class="quantity__btn" data-qty-minus aria-label="{{ 'general.cart.decrease' | t }}">
+                {% render 'icon', name: 'minus', size: 15 %}
+              </button>
+              <label class="visually-hidden" for="QuickViewQuantity">{{ 'general.cart.quantity' | t }}</label>
+              <input id="QuickViewQuantity" type="number" class="quantity__input" name="quantity" value="1" min="1" inputmode="numeric" data-qty-input>
+              <button type="button" class="quantity__btn" data-qty-plus aria-label="{{ 'general.cart.increase' | t }}">
+                {% render 'icon', name: 'plus', size: 15 %}
+              </button>
+            </div>
+            <button
+              type="submit"
+              name="add"
+              class="btn btn--accent btn--large product-form__submit"
+              data-add-to-cart
+              {% unless current_variant.available %}disabled{% endunless %}
+            >
+              {% render 'icon', name: 'bag', size: 18 %}
+              <span data-add-to-cart-text>
+                {%- if current_variant.available -%}{{ add_label | escape }}{%- else -%}{{ 'general.products.sold_out' | t }}{%- endif -%}
+              </span>
+              {%- if section.settings.show_price_in_button -%}
+                <span class="btn__price" data-button-price>{{ current_variant.price | money }}</span>
+              {%- endif -%}
+            </button>
+          </div>
+          <p class="form-message form-message--error product-form__error" data-product-error role="alert" hidden></p>
+        </form>
+      </div>
+
+      {%- if product.description != blank -%}
+        <div class="quick-view__description rte">
+          {{ product.description | strip_html | truncatewords: 32 }}
+        </div>
+      {%- endif -%}
+
+      <a href="{{ product.url }}" class="link-arrow quick-view__link" data-full-details>
+        <span>{{ 'general.products.view_full_details' | t }}</span>
+        {% render 'icon', name: 'arrow-right', size: 17 %}
+      </a>
+    </div>
+  </div>
+
+  <script type="application/json" data-variants>
+    [
+      {%- for variant in product.variants -%}
+        {%- capture variant_price_html -%}{% render 'price', variant: variant, show_save: true %}{%- endcapture -%}
+        {
+          "id": {{ variant.id }},
+          "options": {{ variant.options | json }},
+          "available": {{ variant.available | json }},
+          "price": {{ variant.price | divided_by: 100.0 | json }},
+          "compare_at_price": {{ variant.compare_at_price | default: 0 | divided_by: 100.0 | json }},
+          "price_html": {{ variant_price_html | json }},
+          "sku": {{ variant.sku | json }},
+          "media_id": {{ variant.featured_media.id | default: 0 }},
+          "image": {% if variant.featured_image %}{{ variant.featured_image | image_url: width: 160 | prepend: 'https:' | json }}{% else %}null{% endif %},
+          "inventory_quantity": {{ variant.inventory_quantity | default: 0 }},
+          "inventory_management": {{ variant.inventory_management | json }},
+          "inventory_policy": {{ variant.inventory_policy | json }}
+        }{% unless forloop.last %},{% endunless %}
+      {%- endfor -%}
+    ]
+  </script>
+</div>

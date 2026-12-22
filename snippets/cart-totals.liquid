@@ -1,0 +1,15 @@
+{%- if cart.cart_level_discount_applications.size > 0 -%}
+  <ul class="cart-discounts" role="list" aria-label="{{ 'general.cart.discounts' | t }}">
+    {%- for discount in cart.cart_level_discount_applications -%}
+      <li>
+        <span>{{ discount.title | escape }}</span>
+        <span>−{{ discount.total_allocated_amount | money }}</span>
+      </li>
+    {%- endfor -%}
+  </ul>
+{%- endif -%}
+<div class="cart-summary__row" aria-live="polite">
+  <span>{{ 'general.cart.subtotal' | t }}</span>
+  <span data-cart-subtotal>{{ cart.total_price | money_with_currency }}</span>
+</div>
+<p class="cart-summary__note">{{ 'general.cart.shipping_notice' | t }}</p>

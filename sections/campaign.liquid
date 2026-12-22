@@ -1,0 +1,131 @@
+{%- if section.blocks.size > 0 -%}
+  <section class="campaign{% if section.settings.show_preview %} campaign--editorial{% endif %}" data-campaign aria-label="{{ section.settings.label | escape }}"
+    style="--campaign-shade: {{ section.settings.shade | times: 0.01 }}; --campaign-height: {{ section.settings.height }}svh;">
+    <div class="campaign__slides" aria-live="polite">
+      {%- for block in section.blocks -%}
+        {%- liquid
+          assign photo = block.settings.image | default: block.settings.image_mobile
+          assign mobile = block.settings.image_mobile
+          assign piece = block.settings.product
+          assign cta_url = block.settings.link | default: routes.all_products_collection_url
+          if block.settings.link == blank and block.settings.newest_first
+            assign cta_url = cta_url | append: '?sort_by=created-descending'
+          endif
+          assign title_tag = 'h2'
+          if forloop.first and section.settings.main_heading
+            assign title_tag = 'h1'
+          endif
+          assign loading = 'lazy'
+          assign priority = 'auto'
+          assign show_campaign_video = false
+          if block.settings.use_campaign_video
+            assign show_campaign_video = true
+          endif
+          if forloop.first and section.index == 1
+            assign loading = 'eager'
+            assign priority = 'high'
+          endif
+        -%}
+        <div class="campaign__slide" data-campaign-slide {% unless forloop.first %}hidden{% endunless %} {{ block.shopify_attributes }}>
+          <picture class="campaign__media">
+            {%- if show_campaign_video and photo == blank -%}
+              <img src="{{ 'golden-hour-lookbook-poster.webp' | asset_url }}" width="1280" height="710" alt=""
+                loading="{{ loading }}" fetchpriority="{{ priority }}" style="--mobile-focal: 56% center;">
+            {%- elsif photo != blank -%}
+              {%- if mobile != blank -%}
+                <source media="(max-width: 749px)" sizes="100vw"
+                  srcset="{{ mobile | image_url: width: 500 }} 500w, {{ mobile | image_url: width: 800 }} 800w, {{ mobile | image_url: width: 1200 }} 1200w">
+              {%- endif -%}
+              <img src="{{ photo | image_url: width: 1800 }}" width="{{ photo.width }}" height="{{ photo.height }}"
+                srcset="{{ photo | image_url: width: 750 }} 750w, {{ photo | image_url: width: 1200 }} 1200w, {{ photo | image_url: width: 1800 }} 1800w, {{ photo | image_url: width: 2400 }} 2400w, {{ photo | image_url: width: 3000 }} 3000w"
+                sizes="100vw" alt="{{ photo.alt | escape }}" loading="{{ loading }}" fetchpriority="{{ priority }}"
+                style="--focal: {{ photo.presentation.focal_point | default: 'center' }}; --mobile-focal: {{ mobile.presentation.focal_point | default: photo.presentation.focal_point | default: 'center' }};">
+            {%- else -%}
+              {%- case block.settings.artwork -%}
+                {%- when 'garden' -%}
+                  <source media="(max-width: 749px)" srcset="{{ 'video-frame-06-lakeside-wings-portrait.jpg' | asset_url }}">
+                  <img src="{{ 'video-frame-06-lakeside-wings.jpg' | asset_url }}" width="1600" height="900" alt="" loading="{{ loading }}" fetchpriority="{{ priority }}">
+                {%- when 'detail' -%}
+                  <source media="(max-width: 749px)" srcset="{{ 'video-frame-04-lace-bow-detail-portrait.jpg' | asset_url }}">
+                  <img src="{{ 'video-frame-04-lace-bow-detail.jpg' | asset_url }}" width="1600" height="900" alt="" loading="{{ loading }}" fetchpriority="{{ priority }}">
+                {%- else -%}
+                  <img src="{{ 'video-frame-03-meadow-walk.jpg' | asset_url }}" width="1600" height="900" alt="" loading="{{ loading }}" fetchpriority="{{ priority }}" style="--focal: 70% 0%; --mobile-focal: 76% 50%;">
+              {%- endcase -%}
+            {%- endif -%}
+          </picture>
+          {%- if show_campaign_video -%}
+            <video class="campaign__video" data-campaign-video muted playsinline loop preload="none" aria-hidden="true">
+              <source data-src="{{ 'golden-hour-lookbook.webm' | asset_url }}" type="video/webm">
+              <source data-src="{{ 'golden-hour-lookbook.mp4' | asset_url }}" type="video/mp4">
+            </video>
+            <button class="campaign__video-toggle" type="button" data-campaign-video-toggle
+              data-play-label="{{ 'general.accessibility.play_video' | t | escape }}"
+              data-pause-label="{{ 'general.accessibility.pause_video' | t | escape }}"
+              aria-label="{{ 'general.accessibility.play_video' | t | escape }}" hidden>
+              <span data-play-icon>{% render 'icon', name: 'play', size: 16 %}</span>
+              <span data-pause-icon hidden>{% render 'icon', name: 'pause', size: 16 %}</span>
+            </button>
+          {%- endif -%}
+          <div class="container campaign__inner">
+            <div class="campaign__copy">
+              {%- if block.settings.kicker != blank -%}
+                <p class="eyebrow">{{ block.settings.kicker | escape }}</p>
+              {%- endif -%}
+              <{{ title_tag }} class="campaign__heading">{{ block.settings.heading }}</{{ title_tag }}>
+              {%- if block.settings.description != blank -%}
+                <p class="campaign__description">{{ block.settings.description | escape }}</p>
+              {%- endif -%}
+              {%- if block.settings.button_label != blank -%}
+                <a class="btn btn--light campaign__button" href="{{ cta_url }}">{{ block.settings.button_label | escape }}{% render 'icon', name: 'arrow-right', size: 18 %}</a>
+              {%- endif -%}
+            </div>
+            {%- if piece != blank -%}
+              <a href="{{ piece.url }}" class="campaign__piece" {% if settings.show_quick_add %}data-quick-view data-product-url="{{ piece.url }}"{% endif %}>
+                {% render 'icon', name: 'plus', size: 18 %}
+                <span>{{ piece.title | escape }}</span>
+                {% render 'price', product: piece %}
+              </a>
+            {%- endif -%}
+          </div>
+        </div>
+      {%- endfor -%}
+    </div>
+    {%- if section.blocks.size > 1 -%}
+      <div class="container campaign__controls">
+        {%- if section.settings.show_preview -%}
+          <button type="button" class="campaign__preview" data-campaign-preview>
+            <span class="visually-hidden">{{ 'general.accessibility.next' | t }} </span>
+            {%- for block in section.blocks -%}
+              {%- liquid
+                assign preview = block.settings.image_mobile | default: block.settings.image
+                assign still = 'video-frame-03-meadow-walk-portrait.jpg'
+                if block.settings.use_campaign_video or block.settings.artwork == 'garden'
+                  assign still = 'video-frame-06-lakeside-wings-portrait.jpg'
+                elsif block.settings.artwork == 'detail'
+                  assign still = 'video-frame-04-lace-bow-detail-portrait.jpg'
+                endif
+              -%}
+              <span data-slide-preview {% unless forloop.index == 2 %}hidden{% endunless %}>
+                {%- if preview != blank -%}
+                  <img src="{{ preview | image_url: width: 400 }}" alt="" width="320" height="400" loading="lazy" style="object-position: {{ preview.presentation.focal_point | default: 'center' }};">
+                {%- else -%}
+                  <img src="{{ still | asset_url }}" alt="" width="720" height="900" loading="lazy">
+                {%- endif -%}
+                <span class="campaign__caption">{{ block.settings.heading | strip_html | escape }}{% render 'icon', name: 'arrow-right', size: 20 %}</span>
+              </span>
+            {%- endfor -%}
+          </button>
+        {%- endif -%}
+        <div class="campaign__pages" aria-hidden="true">
+          <span data-campaign-current>01</span>
+          <span class="campaign__track" style="--pages: {{ section.blocks.size }}"></span>
+          <span>0{{ section.blocks.size }}</span>
+        </div>
+        <div class="campaign__arrows">
+          <button type="button" data-campaign-back aria-label="{{ 'general.accessibility.previous' | t }}">{% render 'icon', name: 'chevron-left', size: 20 %}</button>
+          <button type="button" data-campaign-forward aria-label="{{ 'general.accessibility.next' | t }}">{% render 'icon', name: 'chevron-right', size: 20 %}</button>
+        </div>
+      </div>
+    {%- endif -%}
+  </section>
+{%- endif -%}

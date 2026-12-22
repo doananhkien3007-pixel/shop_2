@@ -1,0 +1,8 @@
+{%- assign guide_label = 'general.products.size_guide' | t -%}
+<button type="button" class="size-guide__trigger" data-size-guide-open
+  data-size-guide-target="{{ guide_id }}" aria-haspopup="dialog" aria-controls="{{ guide_id }}" {{ guide.shopify_attributes }}>
+  <svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" aria-hidden="true">
+    <path d="M1 6h18v8H1zM4 6v3m3-3v5m3-5v3m3-3v5m3-5v3"/>
+  </svg>
+  <span>{{ guide.settings.label | default: guide_label | escape }}</span>
+</button>

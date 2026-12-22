@@ -1,0 +1,24 @@
+{%- liquid
+  case group
+    when 'fit'
+      assign keys = 'length,measurements,model_height,model_size' | split: ','
+    when 'fabric'
+      assign keys = 'lining,stretch,care_instructions' | split: ','
+  endcase
+-%}
+{%- capture rows -%}
+  {%- for key in keys -%}
+    {%- assign field = item.metafields.custom[key] -%}
+    {%- if field.value != blank -%}
+      {%- assign label_key = 'general.garment.' | append: key -%}
+      <dt>{{ label_key | t }}</dt>
+      <dd>{{ field | metafield_tag }}</dd>
+    {%- endif -%}
+  {%- endfor -%}
+{%- endcapture -%}
+{%- if rows != blank -%}
+  <dl class="garment-notes">{{ rows }}</dl>
+{%- endif -%}
+{%- if group == 'fit' and guide -%}
+  {% render 'size-guide-trigger', guide_id: guide_id %}
+{%- endif -%}

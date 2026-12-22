@@ -1,0 +1,46 @@
+{%- liquid
+  assign guide_title = 'general.products.size_guide' | t
+  assign guide_page = guide.settings.page | default: settings.size_guide_page
+  assign chart = guide.settings.chart | default: settings.size_guide_chart
+  assign guide_data = item.metafields.custom.size_guide
+  if guide_data.type == 'page_reference' and guide_data.value.content != blank
+    assign guide_page = guide_data.value
+  endif
+-%}
+<dialog class="modal size-guide-modal" id="{{ guide_id }}" aria-labelledby="{{ guide_id }}-title">
+  <div class="modal__panel size-guide__panel">
+    <button type="button" class="modal__close" data-size-guide-close aria-label="{{ 'general.accessibility.close' | t }}">
+      {% render 'icon', name: 'close', size: 22 %}
+    </button>
+    <div class="size-guide__content">
+      {%- if guide.settings.eyebrow != blank -%}
+        <p class="eyebrow">{{ guide.settings.eyebrow | escape }}</p>
+      {%- endif -%}
+      <h2 class="size-guide__title" id="{{ guide_id }}-title">{{ guide.settings.heading | default: guide_title | escape }}</h2>
+      {%- if guide_data.type == 'rich_text_field' and guide_data.value != blank -%}
+        <div class="size-guide__table rte">{{ guide_data | metafield_tag }}</div>
+      {%- elsif guide_page.content != blank -%}
+        <div class="size-guide__table rte">{{ guide_page.content }}</div>
+      {%- elsif chart != blank -%}
+        <div class="size-guide__description rte">
+          {%- if guide == blank -%}{{ 'general.sizing.conversion' | t }}{%- else -%}{{ guide.settings.description }}{%- endif -%}
+        </div>
+        <div class="size-guide__table rte">{{ chart }}</div>
+      {%- endif -%}
+      <details class="size-guide__measure">
+        <summary>{{ 'general.sizing.measure' | t }}</summary>
+        <dl>
+          <dt>{{ 'general.sizing.bust' | t }}</dt>
+          <dd>{{ 'general.sizing.bust_help' | t }}</dd>
+          <dt>{{ 'general.sizing.waist' | t }}</dt>
+          <dd>{{ 'general.sizing.waist_help' | t }}</dd>
+          <dt>{{ 'general.sizing.hips' | t }}</dt>
+          <dd>{{ 'general.sizing.hips_help' | t }}</dd>
+        </dl>
+      </details>
+      {%- if guide.settings.footnote != blank -%}
+        <div class="size-guide__footnote rte">{{ guide.settings.footnote }}</div>
+      {%- endif -%}
+    </div>
+  </div>
+</dialog>

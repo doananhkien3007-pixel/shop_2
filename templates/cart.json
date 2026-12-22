@@ -1,0 +1,31 @@
+{
+  "sections": {
+    "main": {
+      "type": "main-cart",
+      "settings": {
+        "color_scheme": "light",
+        "show_breadcrumbs": true,
+        "show_note": true,
+        "show_upsell": true,
+        "upsell_heading": "You may also like",
+        "show_express_checkout": true
+      }
+    },
+    "recently_viewed": {
+      "type": "recently-viewed",
+      "settings": {
+        "eyebrow": "",
+        "heading": "Recently viewed",
+        "max_products": 4,
+        "columns": "4",
+        "alignment": "left",
+        "heading_tag": "h2",
+        "color_scheme": "light"
+      }
+    }
+  },
+  "order": [
+    "main",
+    "recently_viewed"
+  ]
+}

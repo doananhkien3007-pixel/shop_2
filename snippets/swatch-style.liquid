@@ -1,0 +1,15 @@
+{%- liquid
+  assign swatch_value = ''
+  if value.swatch.image != blank
+    assign swatch_image_url = value.swatch.image | image_url: width: 96
+    assign swatch_value = 'url(' | append: swatch_image_url | append: ') center / cover no-repeat'
+  elsif value.swatch.color != blank
+    assign swatch_value = 'rgb(' | append: value.swatch.color.rgb | append: ')'
+  else
+    capture swatch_value
+      render 'color-hex', name: value.name
+    endcapture
+    assign swatch_value = swatch_value | strip
+  endif
+  echo 'background: ' | append: swatch_value | append: ';'
+-%}

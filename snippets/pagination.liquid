@@ -1,0 +1,41 @@
+{%- if paginate.pages > 1 -%}
+  <nav class="pagination" aria-label="{{ 'general.accessibility.pagination' | t }}">
+    {%- if paginate.previous -%}
+      <a href="{{ paginate.previous.url }}" class="pagination__arrow" rel="prev" aria-label="{{ 'general.pagination.previous' | t }}">
+        {% render 'icon', name: 'arrow-left', size: 18 %}
+        <span>{{ 'general.pagination.previous' | t }}</span>
+      </a>
+    {%- else -%}
+      <span class="pagination__arrow is-disabled" aria-hidden="true">
+        {% render 'icon', name: 'arrow-left', size: 18 %}
+        <span>{{ 'general.pagination.previous' | t }}</span>
+      </span>
+    {%- endif -%}
+
+    <ol class="pagination__pages" role="list">
+      {%- for part in paginate.parts -%}
+        <li>
+          {%- if part.is_link -%}
+            <a href="{{ part.url }}" class="pagination__page" aria-label="{{ 'general.pagination.page' | t: page: part.title }}">{{ part.title }}</a>
+          {%- elsif part.title == '&hellip;' or part.title == '…' -%}
+            <span class="pagination__page pagination__page--gap" aria-hidden="true">&hellip;</span>
+          {%- else -%}
+            <span class="pagination__page is-current" aria-current="page">{{ part.title }}</span>
+          {%- endif -%}
+        </li>
+      {%- endfor -%}
+    </ol>
+
+    {%- if paginate.next -%}
+      <a href="{{ paginate.next.url }}" class="pagination__arrow" rel="next" aria-label="{{ 'general.pagination.next' | t }}">
+        <span>{{ 'general.pagination.next' | t }}</span>
+        {% render 'icon', name: 'arrow-right', size: 18 %}
+      </a>
+    {%- else -%}
+      <span class="pagination__arrow is-disabled" aria-hidden="true">
+        <span>{{ 'general.pagination.next' | t }}</span>
+        {% render 'icon', name: 'arrow-right', size: 18 %}
+      </span>
+    {%- endif -%}
+  </nav>
+{%- endif -%}

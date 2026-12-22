@@ -1,0 +1,34 @@
+{%- liquid
+  assign price_target = variant | default: product
+  assign price_value = price_target.price
+  assign compare_value = price_target.compare_at_price
+  assign price_on_sale = false
+  if compare_value != blank and compare_value > price_value
+    assign price_on_sale = true
+  endif
+  assign price_varies = false
+  if variant == blank and product.price_varies
+    assign price_varies = true
+  endif
+  assign show_save_percent = show_save | default: false
+  assign save_percent = 0
+  if price_on_sale
+    assign save_amount = compare_value | minus: price_value
+    assign save_percent = save_amount | times: 100 | divided_by: compare_value | round
+  endif
+-%}
+<span class="price{% if price_on_sale %} price--on-sale{% endif %}{% if class %} {{ class }}{% endif %}">
+  <span class="price__current">
+    {%- if price_varies -%}{{ 'general.products.from' | t }}&nbsp;{%- endif -%}
+    {{- price_value | money -}}
+  </span>
+  {%- if price_on_sale -%}
+    <s class="price__compare">
+      <span class="visually-hidden">{{ 'general.products.sale' | t }}:</span>
+      {{- compare_value | money -}}
+    </s>
+    {%- if show_save_percent and save_percent > 0 -%}
+      <span class="price__save">−{{ save_percent }}%</span>
+    {%- endif -%}
+  {%- endif -%}
+</span>

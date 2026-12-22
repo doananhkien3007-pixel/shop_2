@@ -1,0 +1,150 @@
+{%- comment -%}
+  Renders a product card.
+  Accepts:
+  - product: {Object} Product object (required)
+  - loading: {String} 'lazy' or 'eager' (optional)
+  - class: {String} Additional class names (optional)
+{%- endcomment -%}
+{%- liquid
+  assign image_loading = loading | default: 'lazy'
+  assign card_image = product.featured_image
+  assign second_image = product.images[1]
+  assign card_variant = product.selected_or_first_available_variant
+  assign card_on_sale = false
+  if card_variant.compare_at_price > card_variant.price
+    assign card_on_sale = true
+  endif
+
+  assign color_option = nil
+  for option in product.options_with_values
+    assign option_name_down = option.name | downcase
+    if option_name_down contains 'color' or option_name_down contains 'colour' or option_name_down contains 'couleur' or option_name_down contains 'farbe' or option_name_down contains 'colore' or option_name_down contains 'màu'
+      assign color_option = option
+      break
+    endif
+  endfor
+
+  assign custom_badge = product.metafields.custom.badge.value | strip
+  assign is_new = false
+  assign tags_down = product.tags | join: ',' | downcase | split: ','
+  if tags_down contains 'new' or tags_down contains 'new in' or tags_down contains 'new-in'
+    assign is_new = true
+  endif
+-%}
+<article class="product-card{% if class %} {{ class }}{% endif %}" data-product-card data-product-handle="{{ product.handle }}">
+  <div class="product-card__media product-card__media--{{ settings.card_image_ratio }}">
+    <a href="{{ product.url }}" class="product-card__media-link" aria-label="{{ product.title | escape }}" tabindex="-1">
+      {%- if card_image != blank -%}
+        <img
+          src="{{ card_image | image_url: width: 600 }}"
+          srcset="{{ card_image | image_url: width: 300 }} 300w, {{ card_image | image_url: width: 450 }} 450w, {{ card_image | image_url: width: 600 }} 600w, {{ card_image | image_url: width: 800 }} 800w, {{ card_image | image_url: width: 1000 }} 1000w"
+          sizes="(min-width: 1280px) 25vw, (min-width: 768px) 33vw, 50vw"
+          width="{{ card_image.width }}"
+          height="{{ card_image.height }}"
+          alt="{{ card_image.alt | escape }}"
+          style="object-position: {{ card_image.presentation.focal_point | default: 'center' }};"
+          class="product-card__img product-card__img--primary"
+          loading="{{ image_loading }}"
+          decoding="async"
+        >
+        {%- if settings.show_second_image and second_image != blank -%}
+          <img
+            src="{{ second_image | image_url: width: 600 }}"
+            srcset="{{ second_image | image_url: width: 300 }} 300w, {{ second_image | image_url: width: 600 }} 600w, {{ second_image | image_url: width: 900 }} 900w"
+            sizes="(min-width: 1280px) 25vw, (min-width: 768px) 33vw, 50vw"
+            width="{{ second_image.width }}"
+            height="{{ second_image.height }}"
+            alt=""
+            style="object-position: {{ second_image.presentation.focal_point | default: 'center' }};"
+            class="product-card__img product-card__img--secondary"
+            loading="lazy"
+            decoding="async"
+          >
+        {%- endif -%}
+      {%- else -%}
+        {{ 'product-apparel-1' | placeholder_svg_tag: 'product-card__placeholder' }}
+      {%- endif -%}
+    </a>
+
+    {%- if settings.show_badges -%}
+      <div class="product-card__badges">
+        {%- if product.available == false -%}
+          <span class="badge badge--sold-out">{{ 'general.products.sold_out_badge' | t }}</span>
+        {%- elsif custom_badge != blank -%}
+          <span class="badge badge--custom">{{ custom_badge | escape }}</span>
+        {%- elsif card_on_sale -%}
+          <span class="badge badge--sale">{{ 'general.products.sale' | t }}</span>
+        {%- elsif is_new -%}
+          <span class="badge badge--new">{{ 'general.products.new' | t }}</span>
+        {%- endif -%}
+      </div>
+    {%- endif -%}
+
+    {%- if settings.show_quick_add -%}
+      {%- if product.has_only_default_variant and product.available -%}
+        <button type="button" class="product-card__quick-view" data-quick-view
+          data-product-url="{{ product.url | escape }}"
+          aria-label="{{ 'general.products.quick_view' | t }}: {{ product.title | escape }}">
+          {{ 'general.products.quick_view' | t }}
+        </button>
+      {%- endif -%}
+      <div class="product-card__actions">
+        {%- if product.available -%}
+          {%- if product.has_only_default_variant -%}
+            <button
+              type="button"
+              class="product-card__quick-add"
+              aria-label="{{ 'general.products.quick_add' | t }}: {{ product.title | escape }}"
+              data-quick-add="{{ product.first_available_variant.id }}"
+              data-quick-add-label="{{ 'general.products.add_to_bag' | t }}"
+            >
+              <span>{{ 'general.products.quick_add' | t }}</span>
+              {% render 'icon', name: 'plus', size: 20 %}
+            </button>
+          {%- else -%}
+            <button
+              type="button"
+              class="product-card__quick-add"
+              aria-label="{{ 'general.products.quick_add' | t }}: {{ product.title | escape }}"
+              data-quick-view
+              data-product-url="{{ product.url }}"
+            >
+              <span>{{ 'general.products.quick_add' | t }}</span>
+              {% render 'icon', name: 'plus', size: 20 %}
+            </button>
+          {%- endif -%}
+        {%- else -%}
+          <a href="{{ product.url }}" class="product-card__quick-add product-card__quick-add--sold-out">
+            {{ 'general.products.view_product' | t }}
+          </a>
+        {%- endif -%}
+      </div>
+    {%- endif -%}
+  </div>
+
+  <div class="product-card__content">
+    {%- if settings.show_vendor and product.vendor != blank -%}
+      <p class="product-card__vendor">{{ product.vendor | escape }}</p>
+    {%- endif -%}
+    <h3 class="product-card__title">
+      <a href="{{ product.url }}">{{ product.title | escape }}</a>
+    </h3>
+    {% render 'price', product: product %}
+    {% render 'product-rating', product: product %}
+    {%- if settings.show_card_swatches and color_option != nil and color_option.values.size > 0 -%}
+      <div class="product-card__swatches" aria-label="{{ 'general.products.color' | t }}">
+        {%- for value in color_option.values limit: 4 -%}
+          {%- capture swatch_style -%}{% render 'swatch-style', value: value %}{%- endcapture -%}
+          <span class="product-card__swatch" style="{{ swatch_style }}" title="{{ value.name | escape }}">
+            <span class="visually-hidden">{{ value.name | escape }}</span>
+          </span>
+        {%- endfor -%}
+        {%- if color_option.values.size == 1 -%}
+          <span class="product-card__colour">{{ color_option.values.first.name | escape }}</span>
+        {%- elsif color_option.values.size > 4 -%}
+          <span class="product-card__swatch-more">+{{ color_option.values.size | minus: 4 }}</span>
+        {%- endif -%}
+      </div>
+    {%- endif -%}
+  </div>
+</article>

@@ -1,0 +1,120 @@
+{%- liquid
+  assign body_font = settings.type_body_font
+  assign body_font_bold = body_font | font_modify: 'weight', 'bold'
+  assign heading_font = settings.type_heading_font
+  assign heading_font_italic = heading_font | font_modify: 'style', 'italic'
+  assign heading_font_bold = heading_font | font_modify: 'weight', 'bold'
+  assign subheading_font = settings.type_subheading_font
+  assign subheading_font_bold = subheading_font | font_modify: 'weight', 'bold'
+
+  case settings.animation_speed
+    when 'fast'
+      assign reveal_duration = '0.45s'
+      assign reveal_distance = '14px'
+    when 'medium'
+      assign reveal_duration = '0.65s'
+      assign reveal_distance = '20px'
+    else
+      assign reveal_duration = '0.9s'
+      assign reveal_distance = '28px'
+  endcase
+
+  assign button_uppercase = 'none'
+  if settings.button_uppercase
+    assign button_uppercase = 'uppercase'
+  endif
+-%}
+{%- if settings.use_garamond -%}
+  {{ 'cormorant-garamond.woff2' | asset_url | preload_tag: as: 'font', type: 'font/woff2', crossorigin: 'anonymous' }}
+{%- endif -%}
+<style>
+  {{ body_font | font_face: font_display: 'swap' }}
+  {%- if body_font_bold != blank -%}{{ body_font_bold | font_face: font_display: 'swap' }}{%- endif -%}
+  {%- if settings.use_garamond -%}
+    @font-face {
+      font-family: "Cormorant Garamond";
+      font-style: normal;
+      font-weight: 400;
+      font-display: swap;
+      src: url("{{ 'cormorant-garamond.woff2' | asset_url }}") format("woff2");
+    }
+    @font-face {
+      font-family: "Cormorant Garamond";
+      font-style: italic;
+      font-weight: 400;
+      font-display: swap;
+      src: url("{{ 'cormorant-garamond-italic.woff2' | asset_url }}") format("woff2");
+    }
+  {%- else -%}
+    {{ heading_font | font_face: font_display: 'swap' }}
+    {%- if heading_font_italic != blank -%}{{ heading_font_italic | font_face: font_display: 'swap' }}{%- endif -%}
+    {%- if heading_font_bold != blank -%}{{ heading_font_bold | font_face: font_display: 'swap' }}{%- endif -%}
+  {%- endif -%}
+  {{ subheading_font | font_face: font_display: 'swap' }}
+  {%- if subheading_font_bold != blank -%}{{ subheading_font_bold | font_face: font_display: 'swap' }}{%- endif -%}
+
+  :root {
+    /* Typography */
+    --font-heading--family: {% if settings.use_garamond %}"Cormorant Garamond", Georgia, serif{% else %}{{ heading_font.family }}, {{ heading_font.fallback_families }}{% endif %};
+    --font-heading--weight: {% if settings.use_garamond %}400{% else %}{{ heading_font.weight }}{% endif %};
+    --font-heading--style: {% if settings.use_garamond %}normal{% else %}{{ heading_font.style }}{% endif %};
+    --font-body--family: {{ body_font.family }}, {{ body_font.fallback_families }};
+    --font-body--weight: {{ body_font.weight }};
+    --font-body--style: {{ body_font.style }};
+    --font-subheading--family: {{ subheading_font.family }}, {{ subheading_font.fallback_families }};
+    --font-subheading--weight: {{ subheading_font.weight }};
+    --font-subheading--style: {{ subheading_font.style }};
+
+    --font-size-base: {{ settings.font_size_base }}px;
+    --font-size-h1: {{ settings.font_size_h1 }}px;
+    --font-size-h2: {{ settings.font_size_h2 }}px;
+    --font-size-h3: {{ settings.font_size_h3 }}px;
+    --heading-tracking: {{ settings.heading_letter_spacing }};
+    --body-leading: {{ settings.body_line_height | times: 0.01 }};
+    --button-transform: {{ button_uppercase }};
+    --button-tracking: {{ settings.button_letter_spacing | times: 0.01 }}em;
+
+    /* Color system */
+    --color-bg: {{ settings.color_background }};
+    --color-surface: {{ settings.color_surface }};
+    --color-text: {{ settings.color_text }};
+    --color-muted: {{ settings.color_text_muted }};
+    --color-border: {{ settings.color_border }};
+    --color-accent: {{ settings.color_accent }};
+    --color-accent-text: {{ settings.color_accent_text }};
+    --color-dark-bg: {{ settings.color_dark_background }};
+    --color-dark-text: {{ settings.color_dark_text }};
+    --color-sale: {{ settings.color_sale }};
+    --color-success: {{ settings.color_success }};
+    --color-error: {{ settings.color_error }};
+    --color-sage: {{ settings.color_sage }};
+    --color-rose: {{ settings.color_rose }};
+    --color-wood: {{ settings.color_wood }};
+
+    /* Layout */
+    --page-width: {{ settings.page_width }}px;
+    --section-space: {{ settings.section_spacing }}px;
+    --grid-gutter: {{ settings.grid_gutter }}px;
+    --gutter: clamp(1rem, 4vw, 3rem);
+    --radius-card: {{ settings.card_radius }}px;
+    --radius-button: {{ settings.button_radius }}px;
+    --radius-input: {{ settings.input_radius }}px;
+    --header-height: 4rem;
+    --announcement-height: 0px;
+
+    /* Motion */
+    --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+    --ease: cubic-bezier(0.4, 0, 0.2, 1);
+    --dur-fast: 0.2s;
+    --dur: 0.4s;
+    --dur-slow: 0.65s;
+    --reveal-duration: {{ reveal_duration }};
+    --reveal-distance: {{ reveal_distance }};
+  }
+
+  @media screen and (min-width: 990px) {
+    :root {
+      --header-height: 4.75rem;
+    }
+  }
+</style>

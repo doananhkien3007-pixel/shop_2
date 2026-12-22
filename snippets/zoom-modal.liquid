@@ -1,0 +1,15 @@
+<dialog class="modal zoom-modal" id="ZoomModal" data-zoom-modal aria-label="{{ 'general.accessibility.zoom_image' | t }}">
+  <button type="button" class="modal__close zoom-modal__close" data-zoom-close aria-label="{{ 'general.accessibility.close' | t }}">
+    {% render 'icon', name: 'close', size: 24 %}
+  </button>
+  <div class="zoom-modal__content">
+    <button type="button" data-zoom-toggle aria-pressed="false" aria-label="{{ 'general.accessibility.zoom_image' | t }}">
+      <img alt="" data-zoom-image width="1600" height="2000">
+    </button>
+  </div>
+  <div class="zoom-modal__nav" data-zoom-nav hidden>
+    <button type="button" data-zoom-prev aria-label="{{ 'general.accessibility.previous' | t }}">{% render 'icon', name: 'arrow-left', size: 20 %}</button>
+    <span data-zoom-count aria-live="polite"></span>
+    <button type="button" data-zoom-next aria-label="{{ 'general.accessibility.next' | t }}">{% render 'icon', name: 'arrow-right', size: 20 %}</button>
+  </div>
+</dialog>

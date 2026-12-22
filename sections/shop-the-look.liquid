@@ -1,0 +1,227 @@
+{%- liquid
+  assign scheme = section.settings.color_scheme | default: 'light'
+  assign layout = section.settings.layout | default: 'image_left'
+  assign image_ratio = section.settings.image_ratio | default: 'portrait'
+  assign heading_tag = section.settings.heading_tag | default: 'h2'
+  assign source = section.settings.source | default: 'blocks'
+  assign mf_namespace = section.settings.metafield_namespace | default: 'custom'
+  assign mf_key = section.settings.metafield_key | default: 'look_products'
+  assign max_products = section.settings.max_products | default: 4
+  assign look_collection = section.settings.collection
+  assign show_numbers = section.settings.show_numbers
+  if show_numbers == nil
+    assign show_numbers = true
+  endif
+
+  assign block_count = 0
+  for block in section.blocks
+    if block.type == 'product' and block.settings.product != blank
+      assign block_count = block_count | plus: 1
+    endif
+  endfor
+
+  assign mf_products = nil
+  if product != blank
+    assign look_metafield = product.metafields[mf_namespace][mf_key]
+    if look_metafield != blank and look_metafield.value != blank
+      assign mf_products = look_metafield.value
+    endif
+  endif
+
+  assign use_metafield = false
+  assign use_blocks = false
+  assign use_collection = false
+  if source == 'collection' and look_collection != blank and look_collection.all_products_count > 0
+    assign use_collection = true
+  elsif source == 'metafield' and mf_products != nil and mf_products.size > 0
+    assign use_metafield = true
+  elsif block_count > 0
+    assign use_blocks = true
+  elsif source != 'blocks' and mf_products != nil and mf_products.size > 0
+    assign use_metafield = true
+  elsif look_collection != blank and look_collection.all_products_count > 0
+    assign use_collection = true
+  endif
+
+  assign look_count = 0
+  if use_metafield
+    assign look_count = mf_products.size
+    if look_count > max_products
+      assign look_count = max_products
+    endif
+  elsif use_collection
+    assign look_count = look_collection.all_products_count
+    if look_count > max_products
+      assign look_count = max_products
+    endif
+  elsif use_blocks
+    assign look_count = block_count
+  endif
+
+  assign catalog_fallback = false
+  if section.settings.show_catalog and look_count == 0 and collections.all.all_products_count > 0
+    assign catalog_fallback = true
+    assign look_collection = collections.all
+    assign use_collection = true
+    assign look_count = look_collection.all_products_count | at_most: max_products
+  endif
+
+  assign look_image = section.settings.image
+  if look_image == blank and look_collection != blank and catalog_fallback == false
+    assign look_image = look_collection.featured_image | default: look_collection.image
+  endif
+  if look_image == blank and product != blank
+    assign look_image = product.featured_image
+  endif
+  if look_image == blank and collection != blank
+    assign look_image = collection.featured_image | default: collection.image
+  endif
+-%}
+
+{%- unless section.settings.hide_if_empty and look_count == 0 -%}
+  <section class="section look look--{{ scheme }} look--media-{{ layout }}">
+    <div class="container">
+      <div class="look__grid">
+        <div class="look__media" data-reveal>
+          <div class="look__stage look__stage--{{ image_ratio }}">
+            {%- if look_image != blank -%}
+              <img
+                src="{{ look_image | image_url: width: 1400 }}"
+                srcset="{{ look_image | image_url: width: 600 }} 600w, {{ look_image | image_url: width: 900 }} 900w, {{ look_image | image_url: width: 1200 }} 1200w, {{ look_image | image_url: width: 1500 }} 1500w, {{ look_image | image_url: width: 1800 }} 1800w"
+                sizes="(min-width: 990px) 58vw, 100vw"
+                width="{{ look_image.width }}"
+                height="{{ look_image.height }}"
+                alt="{{ look_image.alt | default: section.settings.heading | strip_html | escape }}"
+                class="look__image"
+                loading="lazy"
+                decoding="async"
+              >
+            {%- else -%}
+              <img
+                src="{{ 'video-frame-06-lakeside-wings-portrait.jpg' | asset_url }}"
+                width="720"
+                height="900"
+                alt="{{ section.settings.heading | strip_html | escape }}"
+                class="look__image"
+                loading="lazy"
+                decoding="async"
+              >
+            {%- endif -%}
+
+            {%- if look_count > 0 and catalog_fallback == false -%}
+              {%- assign hot_index = 0 -%}
+              {%- if use_metafield -%}
+                {%- for item in mf_products limit: max_products -%}
+                  {%- if item == blank -%}{%- continue -%}{%- endif -%}
+                  {%- assign mod = hot_index | modulo: 4 -%}
+                  {%- case mod -%}
+                    {%- when 0 -%}{%- assign auto_x = 30 -%}{%- assign auto_y = 36 -%}
+                    {%- when 1 -%}{%- assign auto_x = 66 -%}{%- assign auto_y = 46 -%}
+                    {%- when 2 -%}{%- assign auto_x = 40 -%}{%- assign auto_y = 68 -%}
+                    {%- else -%}{%- assign auto_x = 74 -%}{%- assign auto_y = 74 -%}
+                  {%- endcase -%}
+                  {% render 'look-hotspot', product: item, x: auto_x, y: auto_y, index: hot_index, show_numbers: show_numbers %}
+                  {%- assign hot_index = hot_index | plus: 1 -%}
+                {%- endfor -%}
+              {%- elsif use_collection -%}
+                {%- for item in look_collection.products limit: max_products -%}
+                  {%- assign mod = hot_index | modulo: 4 -%}
+                  {%- case mod -%}
+                    {%- when 0 -%}{%- assign auto_x = 30 -%}{%- assign auto_y = 36 -%}
+                    {%- when 1 -%}{%- assign auto_x = 66 -%}{%- assign auto_y = 46 -%}
+                    {%- when 2 -%}{%- assign auto_x = 40 -%}{%- assign auto_y = 68 -%}
+                    {%- else -%}{%- assign auto_x = 74 -%}{%- assign auto_y = 74 -%}
+                  {%- endcase -%}
+                  {% render 'look-hotspot', product: item, x: auto_x, y: auto_y, index: hot_index, show_numbers: show_numbers %}
+                  {%- assign hot_index = hot_index | plus: 1 -%}
+                {%- endfor -%}
+              {%- else -%}
+                {%- for block in section.blocks -%}
+                  {%- if block.type == 'product' and block.settings.product != blank -%}
+                    {% render 'look-hotspot',
+                      product: block.settings.product,
+                      x: block.settings.x,
+                      y: block.settings.y,
+                      index: hot_index,
+                      note: block.settings.note,
+                      show_numbers: show_numbers
+                    %}
+                    {%- assign hot_index = hot_index | plus: 1 -%}
+                  {%- endif -%}
+                {%- endfor -%}
+              {%- endif -%}
+            {%- endif -%}
+          </div>
+        </div>
+
+        <div class="look__content" data-reveal>
+          {%- if section.settings.eyebrow != blank -%}
+            <p class="eyebrow">{{ section.settings.eyebrow | escape }}</p>
+          {%- endif -%}
+          {%- if section.settings.heading != blank -%}
+            <{{ heading_tag }} class="look__title">{{ section.settings.heading }}</{{ heading_tag }}>
+          {%- endif -%}
+          {%- if section.settings.text != blank -%}
+            <div class="look__text rte">{{ section.settings.text }}</div>
+          {%- endif -%}
+
+          {%- if look_count > 0 and section.settings.show_product_list -%}
+            <ol class="look__list" role="list">
+              {%- if use_metafield -%}
+                {%- for item in mf_products limit: max_products -%}
+                  {%- if item == blank -%}{%- continue -%}{%- endif -%}
+                  <li class="look__list-item">
+                    <a href="{{ item.url }}">
+                      <span class="look__list-num">0{{ forloop.index }}</span>
+                      <span class="look__list-title">{{ item.title }}</span>
+                      {% render 'price', product: item %}
+                    </a>
+                  </li>
+                {%- endfor -%}
+              {%- elsif use_collection -%}
+                {%- for item in look_collection.products limit: max_products -%}
+                  <li class="look__list-item">
+                    <a href="{{ item.url }}">
+                      {%- if catalog_fallback and item.featured_image != blank -%}
+                        <img class="look__thumbnail" src="{{ item.featured_image | image_url: width: 96 }}" width="48" height="60" loading="lazy" alt="">
+                      {%- elsif catalog_fallback == false -%}
+                        <span class="look__list-num">0{{ forloop.index }}</span>
+                      {%- endif -%}
+                      <span class="look__list-title">{{ item.title }}</span>
+                      {% render 'price', product: item %}
+                    </a>
+                  </li>
+                {%- endfor -%}
+              {%- else -%}
+                {%- assign list_index = 0 -%}
+                {%- for block in section.blocks -%}
+                  {%- if block.type == 'product' and block.settings.product != blank -%}
+                    {%- assign list_index = list_index | plus: 1 -%}
+                    <li class="look__list-item">
+                      <a href="{{ block.settings.product.url }}">
+                        <span class="look__list-num">0{{ list_index }}</span>
+                        <span class="look__list-title">{{ block.settings.product.title }}</span>
+                        {% render 'price', product: block.settings.product %}
+                      </a>
+                    </li>
+                  {%- endif -%}
+                {%- endfor -%}
+              {%- endif -%}
+            </ol>
+          {%- endif -%}
+
+          {%- if section.settings.button_label != blank -%}
+            <div class="look__actions">
+              <a
+                href="{{ section.settings.button_link | default: look_collection.url | default: routes.all_products_collection_url }}"
+                class="btn btn--{{ section.settings.button_style | default: 'secondary' }}"
+              >
+                {{ section.settings.button_label | escape }}
+              </a>
+            </div>
+          {%- endif -%}
+        </div>
+      </div>
+    </div>
+  </section>
+{%- endunless -%}
