@@ -1373,9 +1373,7 @@
       if (submitText) submitText.textContent = strings.adding || 'Adding…';
 
       try {
-        const data = new FormData(form);
-        data.set('quantity', String(quantity));
-        await addToCart(data);
+        await addToCart([{ id: variantId, quantity }]);
         const quickViewDialog = productRoot.closest('dialog');
         if (quickViewDialog && quickViewDialog.open) closeDialog(quickViewDialog);
         await refreshCart({ open: false });

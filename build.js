@@ -12,7 +12,7 @@ const products=json('catalog.json').map(({id,handle,title,price,color,type,desc,
   const photo={presentation:{focal_point:'50% 50%'},url,width:720,height:900,alt:title};
   return {...photo,preview_image:photo,media_type:'image',id:k+1};
  });
- const variants=sizes.map(size=>({title:color+' / '+size,id:id*100+['XS','S','M','L','XL'].indexOf(size),price,available:!unavailable.includes(size),sku:'ELAN-'+id+'-'+size,options:[color,size]}));
+ const variants=sizes.map(size=>({title:color+' / '+size,id:id*100+['XS','S','M','L','XL'].indexOf(size),price,inventory_management:null,inventory_policy:'deny',available:!unavailable.includes(size),sku:'ELAN-'+id+'-'+size,options:[color,size]}));
  const current=variants.find(v=>v.available && v.options[1]==='S') || variants.find(v=>v.available) || variants[0];
  const custom=Object.fromEntries(Object.entries(notes).map(([key,value])=>[key,{value}]));
  return {metafields:{custom},id,handle,title,price,color,type,url:'product.html?piece='+handle,description:'<p>'+desc+'</p>',media,images:media,featured_image:media[0],available:current.available,has_only_default_variant:false,tags:[],vendor:'Élan',variants,selected_or_first_available_variant:current,first_available_variant:variants[0],options_with_values:[{name:'Colour',position:1,values:[{name:color,selected:true,swatch:{color:{rgb}}}],selected_value:color},{name:'Size',position:2,values:sizes.map(name=>({name,selected:name===current.options[1]})),selected_value:current.options[1]}]};
